@@ -4,7 +4,10 @@
 # To remove a fund: delete its line (or put a # in front of it).
 # After editing, upload this file to GitHub (same folder as index.html).
 
-TLWORLDHD
-ASP-TAIWAN
-LHLONGEVITY
-KT-FINANCE-A
+SCBGEARA
+UGEAR-NN
+SCBEUEQ
+LHCYBER-A
+LHCYBER-D
+A-SLVP
+MSILVER
