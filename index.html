@@ -1038,7 +1038,8 @@ body.on-overview-tab #compare-bar { display: none; }
         <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
         <input type="search" id="ov-q" placeholder="Find a fund on the map" data-i18n-ph="mapFind" autocomplete="off">
       </div>
-      <label class="ov-hide"><input type="checkbox" id="ov-hide"><span data-i18n="mapHide">Hide funds outside groups</span></label>
+      <label class="ov-hide"><input type="checkbox" id="ov-hide" checked><span data-i18n="mapHide">Hide funds outside groups</span></label>
+      <button type="button" class="reset-btn" id="ov-reset" onclick="ovReset()" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-i18n="reset">Reset</span></button>
     </div>
     <div class="ov-chips" id="ov-chips"></div>
     <div class="ov-legend">
@@ -3173,7 +3174,18 @@ function setGlPer(p) {
 
 // Up to 3 picked Fund Classifications. Each keeps its colour slot until removed.
 const OV_GC = ['var(--s4)', 'var(--s3)', 'var(--s5)'];
-let ovSlots = [null, null, null], ovQ = '', ovHide = false, ovGrpSS = null, ovTipId = null, ovBounds = null;
+// Picking a group hides the other funds by default (the checkbox starts ticked)
+let ovSlots = [null, null, null], ovQ = '', ovHide = true, ovGrpSS = null, ovTipId = null, ovBounds = null;
+// Map reset: no groups, no search, hide-outside back on
+function ovReset() {
+  ovSlots = [null, null, null];
+  ovQ = '';
+  ovHide = true;
+  document.getElementById('ov-q').value = '';
+  document.getElementById('ov-hide').checked = true;
+  if (ovGrpSS) ovGrpSS.setVal(new Set());
+  drawOvMap();
+}
 function ovSel() { return ovSlots.filter(Boolean); }
 function onGrpChange(set) {
   ovSlots = ovSlots.map(c => (c && set.has(c)) ? c : null);
@@ -3211,6 +3223,7 @@ function drawOvMap() {
   document.getElementById('ov-sub').textContent = pts.length ? t('mapSub', { n: pts.length }) : '';
   document.getElementById('ov-empty').hidden = !(allFunds.length && !pts.length);
   renderOvChips(pts);
+  document.getElementById('ov-reset').hidden = !(ovSel().length || ovQ || !ovHide);
   if (!pts.length) { svg.innerHTML = ''; svg.setAttribute('height', 0); return; }
 
   const mob = isMobileView(), H = mob ? 340 : 460, M = { l: 44, r: 12, t: 12, b: 40 };
