@@ -26,6 +26,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
   --warn: #b54708; --warn-bg: #fef4e6;
   --danger-fg: #b42318; --danger-bg: #fdecec;
   --mom-strong: #12a150; --mom-rising: #e08a00; --mom-fading: #d92d20; --mom-neutral: #98a2b3;
+  --mom-recovery: #0e9384; --mom-downtrend: #7a2e1a;
   --shadow-pop: 0 12px 32px rgba(16,24,40,.12), 0 2px 6px rgba(16,24,40,.06);
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --header-h: 56px; --tabbar-h: 44px;
@@ -40,6 +41,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
     --primary: #9cc0ff; --accent: #4f83ea; --accent-bg: #172440; --accent-fg: #9cc0ff;
     --pos: #3ccb7f; --neg: #ff6b6b; --pos-rgb: 60,203,127; --neg-rgb: 255,107,107;
     --warn: #f5a524; --warn-bg: #2b2111; --danger-fg: #ff8a8a; --danger-bg: #351719;
+    --mom-recovery: #2ec4b0; --mom-downtrend: #b5543a;
     --shadow-pop: 0 12px 32px rgba(0,0,0,.55);
     color-scheme: dark;
   }
@@ -51,6 +53,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
   --primary: #9cc0ff; --accent: #4f83ea; --accent-bg: #172440; --accent-fg: #9cc0ff;
   --pos: #3ccb7f; --neg: #ff6b6b; --pos-rgb: 60,203,127; --neg-rgb: 255,107,107;
   --warn: #f5a524; --warn-bg: #2b2111; --danger-fg: #ff8a8a; --danger-bg: #351719;
+  --mom-recovery: #2ec4b0; --mom-downtrend: #b5543a;
   --shadow-pop: 0 12px 32px rgba(0,0,0,.55);
   color-scheme: dark;
 }
@@ -224,7 +227,10 @@ body.on-holiday-tab #compare-bar { display: none; }
 .mom-btn[data-mom="Rising"]  { --c: var(--mom-rising); }
 .mom-btn[data-mom="Fading"]  { --c: var(--mom-fading); }
 .mom-btn[data-mom="Neutral"] { --c: var(--mom-neutral); }
-.mom-btn.active-strong, .mom-btn.active-rising, .mom-btn.active-fading, .mom-btn.active-neutral, .mom-btn.mom-btn-all {
+.mom-btn[data-mom="Recovery"]  { --c: var(--mom-recovery); }
+.mom-btn[data-mom="Downtrend"] { --c: var(--mom-downtrend); }
+.mom-btn.active-strong, .mom-btn.active-rising, .mom-btn.active-fading, .mom-btn.active-neutral,
+.mom-btn.active-recovery, .mom-btn.active-downtrend, .mom-btn.mom-btn-all {
   background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.1);
 }
 
@@ -265,6 +271,9 @@ body.on-holiday-tab #compare-bar { display: none; }
 .mom-rising  { --c: var(--mom-rising); }
 .mom-fading  { --c: var(--mom-fading); }
 .mom-neutral { --c: var(--mom-neutral); }
+.mom-recovery  { --c: var(--mom-recovery); }
+.mom-downtrend { --c: var(--mom-downtrend); }
+.mom-nodata    { --c: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
 
 .type-tag, .style-tag {
   display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: 10.5px; font-weight: 500;
@@ -1120,8 +1129,10 @@ body.on-overview-tab #compare-bar { display: none; }
         <button class="mom-btn mom-btn-all" data-mom="" onclick="setMom(this)"><span data-i18n="all">All</span></button>
         <button class="mom-btn" data-mom="Strong" onclick="setMom(this)"><span data-i18n="momStrong">Strong</span></button>
         <button class="mom-btn" data-mom="Rising" onclick="setMom(this)"><span data-i18n="momRising">Rising</span></button>
-        <button class="mom-btn" data-mom="Fading" onclick="setMom(this)"><span data-i18n="momFading">Fading</span></button>
+        <button class="mom-btn" data-mom="Recovery" onclick="setMom(this)"><span data-i18n="momRecovery">Recovery</span></button>
         <button class="mom-btn" data-mom="Neutral" onclick="setMom(this)"><span data-i18n="momNeutral">Neutral</span></button>
+        <button class="mom-btn" data-mom="Fading" onclick="setMom(this)"><span data-i18n="momFading">Fading</span></button>
+        <button class="mom-btn" data-mom="Downtrend" onclick="setMom(this)"><span data-i18n="momDowntrend">Downtrend</span></button>
       </div>
     </div>
 
@@ -1174,8 +1185,10 @@ body.on-overview-tab #compare-bar { display: none; }
         <button class="mom-btn mom-btn-all" data-mom="" onclick="setMom(this)"><span data-i18n="all">All</span></button>
         <button class="mom-btn" data-mom="Strong" onclick="setMom(this)"><span data-i18n="momStrong">Strong</span></button>
         <button class="mom-btn" data-mom="Rising" onclick="setMom(this)"><span data-i18n="momRising">Rising</span></button>
-        <button class="mom-btn" data-mom="Fading" onclick="setMom(this)"><span data-i18n="momFading">Fading</span></button>
+        <button class="mom-btn" data-mom="Recovery" onclick="setMom(this)"><span data-i18n="momRecovery">Recovery</span></button>
         <button class="mom-btn" data-mom="Neutral" onclick="setMom(this)"><span data-i18n="momNeutral">Neutral</span></button>
+        <button class="mom-btn" data-mom="Fading" onclick="setMom(this)"><span data-i18n="momFading">Fading</span></button>
+        <button class="mom-btn" data-mom="Downtrend" onclick="setMom(this)"><span data-i18n="momDowntrend">Downtrend</span></button>
       </div>
     </div>
     <button class="ghost-btn" onclick="clearFilters()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="clear">Clear</span></button>
@@ -1298,7 +1311,7 @@ const I18N = {
     mapNoData: 'The map needs 1Y volatility, which comes from the v6 export macro.',
     mapNote: 'Each dot is one fund. Axes are trimmed to fit most funds; funds beyond the edge sit on the border. Not investment advice.',
     searchFund: 'Search fund…', searchDots: 'Search…', momentumColon: 'Momentum:', all: 'All',
-    momStrong: 'Strong', momRising: 'Rising', momFading: 'Fading', momNeutral: 'Neutral',
+    momStrong: 'Strong', momRising: 'Rising', momFading: 'Fading', momNeutral: 'Neutral', momRecovery: 'Recovery', momDowntrend: 'Downtrend',
     clear: 'Clear', filter: 'Filter',
     colRec: 'Recommended', colMon: 'Monthly Pick', colTop: 'Performance Top 1 Month',
     selectCompare: 'Select to compare',
@@ -1321,6 +1334,8 @@ const I18N = {
     typeMF: 'Mutual Fund', typeETF: 'ETF', styleActive: 'Active', stylePassive: 'Passive',
     momStrongFull: 'Strong Momentum', momRisingFull: 'Rising Momentum',
     momFadingFull: 'Momentum Fading', momNeutralFull: 'Neutral Momentum',
+    momRecoveryFull: 'Early Recovery', momDowntrendFull: 'Downtrend', momNoDataFull: 'No Data',
+    momNoDataNote: 'Not enough data to assess (new fund or incomplete data).',
     holSearchPh: 'Search fund code, e.g. LHLONGEVITY', today: 'Today',
     legFund: "Selected fund's holiday", legAny: 'Some funds closed (click to see list)',
     holRange: 'Data covers {from} – {to} ({n} funds)', holNoData: 'No holiday data yet (upload Fund_data/Fundholiday_MMYYYY.xlsx)',
@@ -1362,7 +1377,7 @@ const I18N = {
     mapNoData: 'กราฟนี้ต้องใช้ความผันผวน 1Y จากมาโคร export v6',
     mapNote: 'จุดหนึ่งจุดคือกองทุนหนึ่งกอง แกนถูกตัดให้พอดีกับกองส่วนใหญ่ กองที่เกินจะอยู่ที่ขอบกราฟ ไม่ใช่คำแนะนำการลงทุน',
     searchFund: 'ค้นหากองทุน…', searchDots: 'ค้นหา…', momentumColon: 'โมเมนตัม:', all: 'ทั้งหมด',
-    momStrong: 'แข็งแกร่ง', momRising: 'ขาขึ้น', momFading: 'อ่อนแรง', momNeutral: 'ทรงตัว',
+    momStrong: 'แข็งแกร่ง', momRising: 'ขาขึ้น', momFading: 'อ่อนแรง', momNeutral: 'ทรงตัว', momRecovery: 'เริ่มฟื้น', momDowntrend: 'ขาลง',
     clear: 'ล้าง', filter: 'ตัวกรอง',
     colRec: 'กองทุนแนะนำ', colMon: 'กองทุนเด่นประจำเดือน', colTop: 'ผลตอบแทนสูงสุด 1 เดือน',
     selectCompare: 'เลือกเพื่อเปรียบเทียบ',
@@ -1385,6 +1400,8 @@ const I18N = {
     typeMF: 'กองทุนรวม', typeETF: 'ETF', styleActive: 'เชิงรุก', stylePassive: 'เชิงรับ',
     momStrongFull: 'โมเมนตัมแข็งแกร่ง', momRisingFull: 'โมเมนตัมขาขึ้น',
     momFadingFull: 'โมเมนตัมอ่อนแรง', momNeutralFull: 'โมเมนตัมทรงตัว',
+    momRecoveryFull: 'เริ่มฟื้นตัว', momDowntrendFull: 'แนวโน้มขาลง', momNoDataFull: 'ไม่มีข้อมูล',
+    momNoDataNote: 'ข้อมูลไม่พอประเมิน (กองใหม่หรือข้อมูลไม่ครบ)',
     holSearchPh: 'ค้นหารหัสกองทุน เช่น LHLONGEVITY', today: 'วันนี้',
     legFund: 'วันหยุดของกองทุนที่เลือก', legAny: 'มีกองทุนหยุด (คลิกเพื่อดูรายชื่อ)',
     holRange: 'ข้อมูลครอบคลุม {from} – {to} ({n} กองทุน)', holNoData: 'ยังไม่มีข้อมูลวันหยุด (อัปโหลด Fund_data/Fundholiday_MMYYYY.xlsx)',
@@ -1516,14 +1533,20 @@ const ACT = {
   accumulate:  { en: ['Accumulation', 'Accumulate gradually across price levels / split entries'], th: ['ทยอยสะสม', 'ทยอยสะสมตามระดับราคา / แบ่งไม้เข้า'] },
   buyDip:      { en: ['Buy on Dip', 'Buy when the price pulls back 5 - 10%'], th: ['ซื้อเมื่อราคาย่อตัว', 'ซื้อเมื่อราคาปรับตัวลดลงมา 5 - 10%'] },
   takeProfit:  { en: ['Take Profit', 'Sell to lock in profit'], th: ['ขายทำกำไร', 'ขายเพื่อทำกำไร'] },
-  cutLoss:     { en: ['Cut Loss / Reduce Position', 'Sell now to limit losses'], th: ['ตัดขาดทุน / ลดสัดส่วน', 'ขายทันทีเพื่อจำกัดการขาดทุน'] },
+  cutLoss:     { en: ['Cut Loss / Reduce Position', 'If held, consider selling to limit losses'], th: ['ตัดขาดทุน / ลดสัดส่วน', 'ถ้าถืออยู่ ให้พิจารณาขายเพื่อจำกัดการขาดทุน'] },
+  startSmall:  { en: ['Start Small', 'Early recovery, not yet confirmed — open a small first position'], th: ['เริ่มซื้อไม้เล็ก', 'เริ่มฟื้นตัวแต่ยังไม่ยืนยัน — เริ่มซื้อด้วยเงินส่วนน้อยก่อน'] },
+  addConfirm:  { en: ['Add on Confirmation', 'Add more once the price holds above its 50-day average (EMA50)'], th: ['ซื้อเพิ่มเมื่อยืนยัน', 'ซื้อเพิ่มเมื่อราคายืนเหนือเส้นค่าเฉลี่ย 50 วัน (EMA50) ได้'] },
+  reduce:      { en: ['Reduce / Stop Adding', 'Trim the position and pause new buys'], th: ['ลดสัดส่วน / หยุดซื้อเพิ่ม', 'ลดน้ำหนักลงบางส่วน และพักการซื้อเพิ่ม'] },
+  avoidNew:    { en: ['Avoid New Buys', 'In a downtrend — wait for a reversal signal before buying'], th: ['ยังไม่ควรซื้อใหม่', 'อยู่ในขาลง รอสัญญาณกลับตัวก่อนค่อยเข้าซื้อ'] },
   waitHold:    { en: ['Wait and See / Hold', 'Wait and see / keep holding for a better entry'], th: ['รอดูสถานการณ์ / ถือต่อ', 'รอดูสถานการณ์ / ถือต่อ รอจังหวะที่เหมาะสม'] }
 };
 const MOMENTUM_ACTIONS = {
   Rising:  { label: 'Rising Momentum',  bg: '#f59e0b', actions: ['followBuy', 'accumulate'] },
   Strong:  { label: 'Strong Momentum',  bg: '#00b050', actions: ['followBuy', 'buyDip'] },
-  Fading:  { label: 'Momentum Fading',  bg: '#e74c3c', actions: ['takeProfit', 'cutLoss'] },
-  Neutral: { label: 'Neutral Momentum', bg: '#9ca3af', actions: ['accumulate', 'waitHold'] }
+  Recovery:  { label: 'Early Recovery',   bg: 'var(--mom-recovery)',  actions: ['startSmall', 'addConfirm'] },
+  Neutral:   { label: 'Neutral Momentum', bg: '#9ca3af', actions: ['accumulate', 'waitHold'] },
+  Fading:    { label: 'Momentum Fading',  bg: '#e74c3c', actions: ['takeProfit', 'reduce'] },
+  Downtrend: { label: 'Downtrend',        bg: 'var(--mom-downtrend)', actions: ['avoidNew', 'cutLoss'] }
 };
 
 function normCode(s) {
@@ -2009,6 +2032,9 @@ function momCls(m) {
   if (u.includes('RISING')) return 'mom-rising';
   if (u.includes('FADING')) return 'mom-fading';
   if (u.includes('NEUTRAL')) return 'mom-neutral';
+  if (u.includes('RECOVER')) return 'mom-recovery';
+  if (u.includes('DOWNTREND')) return 'mom-downtrend';
+  if (u.includes('NO DATA')) return 'mom-nodata';
   return 'mom-neutral';
 }
 function momKey(m) {
@@ -2018,11 +2044,15 @@ function momKey(m) {
   if (u.includes('RISING')) return 'Rising';
   if (u.includes('FADING')) return 'Fading';
   if (u.includes('NEUTRAL')) return 'Neutral';
+  if (u.includes('RECOVER')) return 'Recovery';
+  if (u.includes('DOWNTREND')) return 'Downtrend';
+  if (u.includes('NO DATA')) return 'NoData';
   return '';
 }
 function fmtMom(m) {
   if (!m) return '<span class="na">—</span>';
   const key = momKey(m);
+  if (key === 'NoData') return `<span class="na" title="${escAttr(t('momNoDataNote'))}">—</span>`;
   return `<span class="mom-badge ${momCls(m)}" data-mom="${key}">${esc(trMom(m))}</span>`;
 }
 function fmtType(cat) {
@@ -2251,7 +2281,7 @@ function render() {
 
   prioritySorted = false;
   if (sortCol) {
-    const momOrder = { Strong: 4, Rising: 3, Neutral: 2, Fading: 1, '': 0 };
+    const momOrder = { Strong: 6, Rising: 5, Recovery: 4, Neutral: 3, Fading: 2, Downtrend: 1, NoData: 0, '': 0 };
     filtered.sort((a, b) => {
       let av, bv;
       if (sortCol === 'fund') {
@@ -2900,7 +2930,7 @@ function renderDetail() {
       <div class="fd-mom-h">${esc(trMom(f.momentum))}</div>
       <div class="fd-acts">${m.actions.map(k => { const [n, d] = ACT[k][LANG]; return `<div class="fd-act"><div class="fd-act-n">${n}</div><div class="fd-act-d">${d}</div></div>`; }).join('')}</div>
       <div class="fd-disc">${t('techOnly')} ${t('askAnalyst')}</div>
-    </div>` : `<div class="fd-none">—</div>`;
+    </div>` : `<div class="fd-none">${key === 'NoData' ? esc(t('momNoDataNote')) : '—'}</div>`;
 
   const hols = fundHolidays(f.mutual_fund);
   const holHtml = hols.length
@@ -2942,7 +2972,7 @@ function renderCompareTable() {
       <td><div class="cmp-code">${radarReady() ? `<span class="cmp-dot" style="--c:var(--s${list.indexOf(f) + 1})"></span>` : ''}${esc(f.mutual_fund)}</div><div class="cmp-name">${esc(f.fund_name)}</div></td>
       <td class="n">${navTxt(f.nav)}</td>
       ${PERIODS.map(p => `<td class="n">${fmtPct(f[p], false)}</td>`).join('')}
-      <td>${f.momentum ? `<span class="mom-badge ${momCls(f.momentum)}">${esc(trMom(f.momentum))}</span>` : '—'}</td>
+      <td>${f.momentum && momKey(f.momentum) !== 'NoData' ? `<span class="mom-badge ${momCls(f.momentum)}">${esc(trMom(f.momentum))}</span>` : '—'}</td>
     </tr>`).join('');
   return `<div class="fd-top"><div class="fd-code" style="font-size:18px">${t('comparing', { n: list.length })}</div>
       <button type="button" class="fd-close" onclick="closeDetail()" aria-label="${escAttr(t('fdClose'))}">${ICO_X}</button></div>
