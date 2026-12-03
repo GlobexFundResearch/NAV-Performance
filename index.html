@@ -966,7 +966,7 @@ body.on-overview-tab #compare-bar { display: none; }
 .mk-ico .fi { width: 100%; height: 100%; background-size: cover; background-position: center; }
 .mk-ico svg { width: 12px; height: 12px; }
 .mk-ico.oil  { background: #d3d1c7; color: #444441; box-shadow: none; }
-.mk-ico.gold { background: #f5c451; color: #5a3a00; box-shadow: none; font-size: 9px; }
+.mk-ico.gold { background: #f5c451; color: #7a5200; box-shadow: none; }
 .mk-ico.btc  { background: #f7931a; color: #fff; box-shadow: none; font-size: 11px; }
 .mk-ico.eth  { background: #627eea; color: #fff; box-shadow: none; font-size: 11px; }
 .mk-seg { flex: none; margin-bottom: 6px; }
@@ -2544,7 +2544,7 @@ const MK_KEY = ['.INX', '.IXIC', 'WTC-', 'XAU-CLS-LOW', '.DXY'];     // shown fi
 const MK_WEST = new Set(['us', 'eu', 'de', 'gb', 'fr', 'ch', 'ca', 'it', 'es', 'nl']);
 const MK_ASSET = {
   oil: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.4 6.5 8.2 6.5 12a6.5 6.5 0 0 1-13 0c0-3.8 3.2-7.6 6.5-12z"/></svg>',
-  gold: 'Au', btc: '₿', eth: 'Ξ'
+  gold: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5h6l1.6 5H7.4z"/><path d="M4.6 12.5h6l1.6 5H3z"/><path d="M13.4 12.5h6l1.6 5h-9.2z"/></svg>', btc: '₿', eth: 'Ξ'
 };
 let MKT = null, mkPer = 'chg1d', mkPaused = false, mkPos = 0, mkLast = 0, mkResume = 0;
 
@@ -3046,7 +3046,7 @@ function renderFeatureCards() {
   };
   fill('sum-gain-list', gain, true, gv, gt);
   fill('sum-loss-list', loss, true, gv, gt);
-  fill('sum-rec-list', rec, false, val, tag, f => f.recSince);
+  fill('sum-rec-list', rec, false, val, tag);
   fill('sum-mon-list', mon, false, val, tag);
   document.getElementById('sum-rec-n').textContent = `(${rec.length})`;
   document.getElementById('sum-mon-n').textContent = `(${mon.length})`;
@@ -3118,7 +3118,7 @@ function renderDetail() {
     box.innerHTML = `<div class="fd-empty"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>${t('fdPick')}</div>`;
     return;
   }
-  const badges = (f.recommend ? `<span class="hl-badge rec-badge">${t('hlRec')}${f.recSince ? ` · ${t('recSince', { d: fmtDate(f.recSince) })}` : ''}</span>` : '') +
+  const badges = (f.recommend ? `<span class="hl-badge rec-badge">${t('hlRec')}</span>` : '') +
                  (f.monthly ? `<span class="hl-badge mon-badge">${t('hlMon')}</span>` : '') + fmtHoliday(f.holiday);
   const bars = PERIODS.map(p => {
     const v = f[p];
