@@ -8,7 +8,7 @@
 try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; } catch {}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NAV Performance Report</title>
+<title>GBS Fund Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
@@ -507,7 +507,7 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 .feat-perf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
 
 /* ── Fund Holiday calendar tab ── */
-.holiday-page { padding: 16px 20px 48px; }
+.holiday-page { padding: 16px 20px 0; }
 .hol-toolbar {
   display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
 }
@@ -661,6 +661,18 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 .sum-h .ico { color: var(--sc, var(--accent)); }
 .sum-h .sum-n { font-weight: 400; color: var(--muted); font-size: 11px; }
 .sum-per { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--muted); }
+.gl-dd { position: relative; margin-left: auto; }
+.gl-btn { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 6px 0 7px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 500; cursor: pointer; }
+.gl-btn:hover, .gl-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
+.gl-btn svg { width: 11px; height: 11px; }
+.gl-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; min-width: 76px; padding: 4px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-pop); }
+.gl-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer; }
+.gl-menu button:hover { background: var(--hover); color: var(--text); }
+.gl-menu button.on { background: var(--accent-bg); color: var(--accent-fg); }
+/* Investor warning: page footer (all tabs) + fund detail / compare */
+.site-warn { display: flex; align-items: flex-start; gap: 8px; margin: 20px 20px 0; padding: 14px 0 96px; border-top: 1px solid var(--border); font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.site-warn .ico { width: 14px; height: 14px; margin-top: 2px; color: var(--warn); }
+.fd-warn { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 #sum-gain { --sc: var(--pos); } #sum-loss { --sc: var(--neg); } #sum-rec { --sc: var(--accent); } #sum-mon { --sc: var(--warn); }
 .sum-list { max-height: 158px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
 .sum-row {
@@ -676,7 +688,7 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 .pos-t { color: var(--pos); } .neg-t { color: var(--neg); } .zero-t { color: var(--muted); }
 
 /* Split layout */
-.split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; margin: 14px 20px 96px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; margin: 14px 20px 0; align-items: start; }
 .fl { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
 .fl-bar {
   position: sticky; top: calc(var(--sticky-offset, 132px)); z-index: 5;
@@ -806,7 +818,7 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
   .sum { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px 0 0; padding: 0 12px 4px; scroll-padding-inline: 12px; gap: 10px; scrollbar-width: none; }
   .sum::-webkit-scrollbar { display: none; }
   .sum-tile { flex: 0 0 78%; scroll-snap-align: start; }
-  .split { display: block; margin: 12px 12px 96px; }
+  .split { display: block; margin: 12px 12px 0; }
   .fl-bar { flex-wrap: wrap; }
   .fd {
     display: block; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 600;
@@ -900,7 +912,7 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 
 /* ── Overview tab: period switch, summary tiles, risk–return map ── */
 body.on-overview-tab #compare-bar { display: none; }
-.ov { padding-bottom: 72px; }
+.ov { padding-bottom: 0; }
 .ov-bar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; margin: 14px 20px 0; }
 .ov-bar-lbl { font-size: 12px; color: var(--muted); }
 #tab-overview .sum { margin-top: 10px; }
@@ -989,7 +1001,7 @@ body.on-overview-tab #compare-bar { display: none; }
   .mk-all { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
-  .ov-bar { margin: 12px 12px 0; justify-content: space-between; }
+  .site-warn { margin: 16px 12px 0; }
   .ov-map { margin: 12px 12px 0; padding: 14px 12px 10px; }
   .ov-ctrl .ss-wrap, .ov-ctrl .search-wrap { flex: 1 1 100%; min-width: 0; }
 }
@@ -1012,10 +1024,10 @@ body.on-overview-tab #compare-bar { display: none; }
     <div class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 3 7-8"/></svg></div>
     <div style="min-width:0">
       <div class="h-toprow">
-        <span class="h-title" data-i18n="title">NAV Performance Report</span>
+        <span class="h-title" data-i18n="title">GBS Fund Dashboard</span>
         <span class="h-tag" data-i18n="internal">Internal use only</span>
       </div>
-      <div class="h-sub"><span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.2 Beta</span></div>
+      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.3 Beta</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -1057,17 +1069,6 @@ body.on-overview-tab #compare-bar { display: none; }
     </div>
     <div class="mk-all" id="mk-all" hidden></div>
   </section>
-  <div class="ov-bar">
-    <span class="ov-bar-lbl" data-i18n="glPeriod">Top gainers / losers period</span>
-    <div class="per-seg" id="gl-seg" role="group" aria-label="Period for top gainers and losers">
-      <button type="button" data-p="mtd">MTD</button>
-      <button type="button" data-p="pct1d">1D</button>
-      <button type="button" data-p="pct1w">1W</button>
-      <button type="button" data-p="pct1m">1M</button>
-      <button type="button" data-p="pct3m">3M</button>
-      <button type="button" data-p="pct1y">1Y</button>
-    </div>
-  </div>
 <!-- Summary: Top gainers | Top losers | Recommended | Monthly Pick -->
 <section class="sum" id="summary">
   <div class="sum-tile" id="sum-mon">
@@ -1079,11 +1080,11 @@ body.on-overview-tab #compare-bar { display: none; }
     <div class="sum-list" id="sum-rec-list"></div>
   </div>
   <div class="sum-tile" id="sum-gain">
-    <div class="sum-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-i18n="sumGain">Top gainers</span> <span class="sum-per" id="sum-gain-per">%MTD</span></div>
+    <div class="sum-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-i18n="sumGain">Top gainers</span> <div class="gl-dd"><button type="button" class="gl-btn" aria-haspopup="true" aria-expanded="false" data-i18n-title="glPeriod"><span id="sum-gain-per">%MTD</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="gl-menu" hidden><button type="button" data-p="mtd">MTD</button><button type="button" data-p="pct1d">1D</button><button type="button" data-p="pct1w">1W</button><button type="button" data-p="pct1m">1M</button><button type="button" data-p="pct3m">3M</button><button type="button" data-p="pct1y">1Y</button></div></div></div>
     <div class="sum-list" id="sum-gain-list"></div>
   </div>
   <div class="sum-tile" id="sum-loss">
-    <div class="sum-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg><span data-i18n="sumLoss">Top losers</span> <span class="sum-per" id="sum-loss-per">%MTD</span></div>
+    <div class="sum-h"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg><span data-i18n="sumLoss">Top losers</span> <div class="gl-dd"><button type="button" class="gl-btn" aria-haspopup="true" aria-expanded="false" data-i18n-title="glPeriod"><span id="sum-loss-per">%MTD</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="gl-menu" hidden><button type="button" data-p="mtd">MTD</button><button type="button" data-p="pct1d">1D</button><button type="button" data-p="pct1w">1W</button><button type="button" data-p="pct1m">1M</button><button type="button" data-p="pct3m">3M</button><button type="button" data-p="pct1y">1Y</button></div></div></div>
     <div class="sum-list" id="sum-loss-list"></div>
   </div>
 </section>
@@ -1309,6 +1310,9 @@ body.on-overview-tab #compare-bar { display: none; }
   </div>
 </div>
 
+<!-- Investor warning (all tabs) -->
+<footer class="site-warn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="invWarn"></span></footer>
+
 <div id="toast"></div>
 
 <!-- Compare bar -->
@@ -1352,8 +1356,9 @@ let LANG = (() => { try { return localStorage.getItem('navLang') === 'th' ? 'th'
 
 const I18N = {
   en: {
-    title: 'NAV Performance Report', internal: 'Internal use only',
-    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.2 Beta',
+    title: 'GBS Fund Dashboard', internal: 'Internal use only',
+    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.3 Beta', tagline: 'Markets · Fund performance · Momentum signals',
+    invWarn: 'Warning: Investors should understand the product characteristics, return conditions and risks before making an investment decision. Past performance of a mutual fund is not a guarantee of future performance.',
     mktTitle: 'Markets', mktAll: 'All', mktDateTip: 'Previous trading day · Source: LSEG',
     mktGrpEqW: 'US / Europe stocks', mktGrpEqA: 'Asia stocks', mktGrpCr: 'Crypto', mktGrpBd: 'Bond yields', mktGrpCm: 'Commodities', mktGrpFx: 'Currencies', mktGrpOt: 'Other',
     mktThbWeak: 'THB weaker', mktThbStrong: 'THB stronger', mktOil: 'WTI Oil', mktGold: 'Gold',
@@ -1421,8 +1426,9 @@ const I18N = {
     rsiTitle: 'RSI 14', rsiLow: 'Oversold', rsiMid: 'Normal', rsiHigh: 'Overbought', rdScores: 'Scores (0–100)', rdFactor: 'Factor'
   },
   th: {
-    title: 'รายงานผลการดำเนินงาน NAV', internal: 'ใช้ภายในเท่านั้น',
-    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.2 Beta',
+    title: 'GBS Fund Dashboard', internal: 'ใช้ภายในเท่านั้น',
+    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.3 Beta', tagline: 'ภาพรวมตลาด · ผลการดำเนินงานกองทุน · สัญญาณ Momentum',
+    invWarn: 'คำเตือน: ผู้ลงทุนควรทำความเข้าใจลักษณะสินค้า เงื่อนไขผลตอบแทน และความเสี่ยงก่อนตัดสินใจลงทุน ผลการดำเนินงานในอดีตของกองทุนรวม มิได้เป็นสิ่งยืนยันถึงผลการดำเนินงานในอนาคต',
     mktTitle: 'ตลาด', mktAll: 'ทั้งหมด', mktDateTip: 'วันทำการก่อนหน้า · ที่มา LSEG',
     mktGrpEqW: 'หุ้นสหรัฐฯ / ยุโรป', mktGrpEqA: 'หุ้นเอเชีย', mktGrpCr: 'คริปโต', mktGrpBd: 'อัตราผลตอบแทนพันธบัตร', mktGrpCm: 'สินค้าโภคภัณฑ์', mktGrpFx: 'ค่าเงิน', mktGrpOt: 'อื่น ๆ',
     mktThbWeak: 'บาทอ่อน', mktThbStrong: 'บาทแข็ง', mktOil: 'น้ำมัน WTI', mktGold: 'ทองคำ',
@@ -3032,7 +3038,7 @@ function renderFeatureCards() {
   const glLbl = glPer === 'mtd' ? mtdLbl : '%' + PER_LBL[glPer];
   ['sum-mon-per', 'sum-rec-per'].forEach(id => { document.getElementById(id).textContent = mtdLbl; });
   ['sum-gain-per', 'sum-loss-per'].forEach(id => { document.getElementById(id).textContent = glLbl; });
-  document.querySelectorAll('#gl-seg button').forEach(b => b.classList.toggle('on', b.dataset.p === glPer));
+  document.querySelectorAll('.gl-menu button').forEach(b => b.classList.toggle('on', b.dataset.p === glPer));
   const withG = allFunds.filter(f => gv(f) != null);
   const gain = withG.filter(f => gv(f) > 0).sort((a, b) => gv(b) - gv(a)).slice(0, 10);
   const loss = withG.filter(f => gv(f) < 0).sort((a, b) => gv(a) - gv(b)).slice(0, 10);
@@ -3164,7 +3170,8 @@ function renderDetail() {
     <div class="fd-actions">
       <button type="button" class="fd-btn${inCmp ? '' : ' primary'}" data-cmp="${escAttr(f.id)}">${inCmp ? t('fdRemove') : t('fdAdd')}</button>
       <button type="button" class="fd-btn" data-cal="${escAttr(holKeyFor(f.mutual_fund))}">${t('fdOpenCal')}</button>
-    </div>`;
+    </div>
+    <div class="fd-warn">${esc(t('invWarn'))}</div>`;
 }
 
 function renderCompareTable() {
@@ -3181,7 +3188,8 @@ function renderCompareTable() {
     ${radarCompare(list)}
     <div class="fd-sec">${t('fdReturns')}</div>
     <div class="cmp-wrap" style="margin-top:0"><table class="cmp"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-    <div class="fd-actions"><button type="button" class="fd-btn" onclick="toggleCompareMode()">${t('showAll')}</button></div>`;
+    <div class="fd-actions"><button type="button" class="fd-btn" onclick="toggleCompareMode()">${t('showAll')}</button></div>
+    <div class="fd-warn">${esc(t('invWarn'))}</div>`;
 }
 
 
@@ -3587,7 +3595,22 @@ function ovHideTip() {
     drawOvMap();
   }, 120));
   document.getElementById('ov-hide').addEventListener('change', e => { ovHide = e.target.checked; drawOvMap(); });
-  document.getElementById('gl-seg').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) setGlPer(b.dataset.p); });
+  // Period dropdown in the Top gainers / Top losers headers (both stay in sync)
+  const glClose = () => document.querySelectorAll('.gl-dd').forEach(d => {
+    d.querySelector('.gl-menu').hidden = true; d.querySelector('.gl-btn').setAttribute('aria-expanded', 'false');
+  });
+  document.querySelectorAll('.gl-dd').forEach(d => d.addEventListener('click', e => {
+    e.stopPropagation();
+    const pick = e.target.closest('.gl-menu [data-p]');
+    if (pick) { setGlPer(pick.dataset.p); glClose(); return; }
+    if (e.target.closest('.gl-btn')) {
+      const menu = d.querySelector('.gl-menu'), open = menu.hidden;
+      glClose();
+      menu.hidden = !open; d.querySelector('.gl-btn').setAttribute('aria-expanded', String(open));
+    }
+  }));
+  document.addEventListener('click', glClose);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') glClose(); });
   document.getElementById('ov-chips').addEventListener('click', e => { const b = e.target.closest('[data-rmgrp]'); if (b) ovRemoveGrp(b.dataset.rmgrp); });
   let lastW = 0;
   window.addEventListener('resize', debounce(() => {
