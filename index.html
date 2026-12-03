@@ -12,6 +12,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -946,6 +947,47 @@ body.on-overview-tab #compare-bar { display: none; }
 .ov-tip .fd-btn { height: 30px; margin-top: 8px; width: 100%; justify-content: center; }
 .ov-empty { font-size: 12.5px; color: var(--muted); padding: 40px 10px; text-align: center; }
 .ov-note { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+/* ── Overview: previous-day market strip (v4.2) ── */
+.mk { margin: 14px 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px 2px; }
+.mk-bar { display: flex; align-items: center; gap: 10px; }
+.mk-lbl { flex: none; display: flex; flex-direction: column; font-size: 11px; line-height: 1.3; color: var(--muted); padding-bottom: 6px; cursor: default; }
+.mk-lbl b { font-weight: 500; color: var(--text-2); font-size: 12px; }
+.mk-strip { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.mk-strip::-webkit-scrollbar { height: 5px; }
+.mk-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+.mk-track { display: flex; align-items: center; width: max-content; }
+.mk-it { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 12px; white-space: nowrap; border-left: 1px solid var(--border); }
+.mk-it .n { color: var(--text-2); }
+.mk-it .v, .mk-row .v { font-weight: 500; font-variant-numeric: tabular-nums; }
+.mk-c { font-variant-numeric: tabular-nums; }
+.mk-c.up { color: var(--pos); } .mk-c.dn { color: var(--neg); } .mk-c.fx { color: var(--text-2); }
+.mk-tag { font-size: 11px; color: var(--muted); }
+.mk-ico { width: 18px; height: 18px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; font-size: 10px; font-weight: 600; line-height: 1; box-shadow: 0 0 0 1px var(--border-strong); background: var(--surface-2); color: var(--text-2); }
+.mk-ico .fi { width: 100%; height: 100%; background-size: cover; background-position: center; }
+.mk-ico svg { width: 12px; height: 12px; }
+.mk-ico.oil  { background: #d3d1c7; color: #444441; box-shadow: none; }
+.mk-ico.gold { background: #f5c451; color: #5a3a00; box-shadow: none; font-size: 9px; }
+.mk-ico.btc  { background: #f7931a; color: #fff; box-shadow: none; font-size: 11px; }
+.mk-ico.eth  { background: #627eea; color: #fff; box-shadow: none; font-size: 11px; }
+.mk-seg { flex: none; margin-bottom: 6px; }
+.mk-more { flex: none; display: inline-flex; align-items: center; gap: 3px; margin-bottom: 6px; border: 0; background: transparent; color: var(--text-2); font-size: 12px; padding: 4px 4px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.mk-more:hover { background: var(--hover); color: var(--text); }
+.mk-more svg { width: 12px; height: 12px; transition: transform .2s; }
+.mk-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mk-all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start; border-top: 1px solid var(--border); margin-top: 2px; padding: 2px 0 10px; }
+.mk-gh { font-size: 11px; color: var(--muted); margin: 10px 0 2px; }
+.mk-row { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.mk-row .n { flex: 1; min-width: 0; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-row .mk-cw { min-width: 62px; text-align: right; white-space: nowrap; }
+@media (max-width: 900px) { .mk-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .mk { margin: 12px 12px 0; padding: 8px 10px 2px; }
+  .mk-bar { flex-wrap: wrap; row-gap: 4px; }
+  .mk-lbl { flex-direction: row; align-items: baseline; gap: 6px; flex: 1; padding-bottom: 0; }
+  .mk-seg, .mk-more { margin-bottom: 0; }
+  .mk-strip { order: 5; flex: 1 1 100%; }
+  .mk-all { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 720px) {
   .ov-bar { margin: 12px 12px 0; justify-content: space-between; }
   .ov-map { margin: 12px 12px 0; padding: 14px 12px 10px; }
@@ -973,7 +1015,7 @@ body.on-overview-tab #compare-bar { display: none; }
         <span class="h-title" data-i18n="title">NAV Performance Report</span>
         <span class="h-tag" data-i18n="internal">Internal use only</span>
       </div>
-      <div class="h-sub"><span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.1 Beta</span></div>
+      <div class="h-sub"><span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.2 Beta</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -1002,6 +1044,19 @@ body.on-overview-tab #compare-bar { display: none; }
 
 <!-- Overview tab: tiles + risk–return map -->
 <div id="tab-overview" class="ov">
+  <!-- Previous-day market strip (Daily sheet, LSEG) -->
+  <section class="mk" id="mkt" hidden aria-label="Previous-day market snapshot">
+    <div class="mk-bar">
+      <div class="mk-lbl" id="mk-lbl"><b data-i18n="mktTitle">Markets</b><span id="mk-date"></span></div>
+      <div class="mk-strip" id="mk-strip"><div class="mk-track" id="mk-track"></div></div>
+      <div class="per-seg mk-seg" id="mk-seg" role="group" aria-label="Market change period">
+        <button type="button" data-p="chg1d" class="on">1D</button>
+        <button type="button" data-p="ytd">YTD</button>
+      </div>
+      <button type="button" class="mk-more" id="mk-more" aria-expanded="false" aria-controls="mk-all"><span data-i18n="mktAll">All</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="mk-all" id="mk-all" hidden></div>
+  </section>
   <div class="ov-bar">
     <span class="ov-bar-lbl" data-i18n="glPeriod">Top gainers / losers period</span>
     <div class="per-seg" id="gl-seg" role="group" aria-label="Period for top gainers and losers">
@@ -1298,7 +1353,10 @@ let LANG = (() => { try { return localStorage.getItem('navLang') === 'th' ? 'th'
 const I18N = {
   en: {
     title: 'NAV Performance Report', internal: 'Internal use only',
-    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.1 Beta',
+    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.2 Beta',
+    mktTitle: 'Markets', mktAll: 'All', mktDateTip: 'Previous trading day · Source: LSEG',
+    mktGrpEqW: 'US / Europe stocks', mktGrpEqA: 'Asia stocks', mktGrpCr: 'Crypto', mktGrpBd: 'Bond yields', mktGrpCm: 'Commodities', mktGrpFx: 'Currencies', mktGrpOt: 'Other',
+    mktThbWeak: 'THB weaker', mktThbStrong: 'THB stronger', mktOil: 'WTI Oil', mktGold: 'Gold',
     createdBy: 'Created by GBS Fund Research', funds: 'funds',
     tabOverview: 'Overview', tabNav: 'NAV Report', tabHoliday: 'Fund Holiday Calendar',
     tabOverviewS: 'Overview', tabNavS: 'NAV', tabHolidayS: 'Holidays',
@@ -1364,7 +1422,10 @@ const I18N = {
   },
   th: {
     title: 'รายงานผลการดำเนินงาน NAV', internal: 'ใช้ภายในเท่านั้น',
-    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.1 Beta',
+    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.2 Beta',
+    mktTitle: 'ตลาด', mktAll: 'ทั้งหมด', mktDateTip: 'วันทำการก่อนหน้า · ที่มา LSEG',
+    mktGrpEqW: 'หุ้นสหรัฐฯ / ยุโรป', mktGrpEqA: 'หุ้นเอเชีย', mktGrpCr: 'คริปโต', mktGrpBd: 'อัตราผลตอบแทนพันธบัตร', mktGrpCm: 'สินค้าโภคภัณฑ์', mktGrpFx: 'ค่าเงิน', mktGrpOt: 'อื่น ๆ',
+    mktThbWeak: 'บาทอ่อน', mktThbStrong: 'บาทแข็ง', mktOil: 'น้ำมัน WTI', mktGold: 'ทองคำ',
     createdBy: 'จัดทำโดย GBS Fund Research', funds: 'กองทุน',
     tabOverview: 'ภาพรวม', tabNav: 'รายงาน NAV', tabHoliday: 'ปฏิทินวันหยุดกองทุน',
     tabOverviewS: 'ภาพรวม', tabNavS: 'NAV', tabHolidayS: 'วันหยุด',
@@ -1522,6 +1583,7 @@ function setLang(lang) {
     render();
     renderFeatureCards();
     initHolidayData();
+    renderMarket();
   }
   if (currentTab === 'holiday') renderHolidayCal();
   updateCompareBar();
@@ -2450,6 +2512,8 @@ async function load() {
 
     document.getElementById('total-funds').textContent = allFunds.length;
     DATA_UPDATED = data.updated || '';
+    MKT = data.market || null;
+    renderMarket();
     setHeaderDate();
     updateFhNotes();
 
@@ -2462,6 +2526,144 @@ async function load() {
   } catch (e) {
     document.getElementById('maintenance-overlay').style.display = 'flex';
   }
+}
+
+// ── Overview: previous-day market strip (data.market from the Daily sheet) ──
+// Known RICs get a short name + flag/asset icon; unknown rows fall back to the Excel name.
+const MK_MAP = {
+  '.DJI': ['us', 'Dow Jones'], '.INX': ['us', 'S&P 500'], '.SPXEW1': ['us', 'S&P 500 EW'], '.IXIC': ['us', 'Nasdaq'],
+  '.RUT': ['us', 'Russell 2000'], '.STOXX': ['eu', 'STOXX 600'], '.GDAXI': ['de', 'DAX'], '.FTSE': ['gb', 'FTSE 100'],
+  '.N225': ['jp', 'Nikkei 225'], '.HSI': ['hk', 'Hang Seng'], '.SSEC': ['cn', 'Shanghai'], '.KS11': ['kr', 'KOSPI'],
+  '.BSESN': ['in', 'Sensex'], '.SETI': ['th', 'SET'], '.VNI': ['vn', 'VN Index'],
+  'US3MT=RRPS': ['us', 'US 3M'], 'US2YT=RRPS': ['us', 'US 2Y'], 'US10YT=RRPS': ['us', 'US 10Y'],
+  'WTC-': ['oil', 'mktOil'], 'XAU-CLS-LOW': ['gold', 'mktGold'],
+  'BTC=BTSP': ['btc', 'Bitcoin'], 'ETH=BTSP': ['eth', 'Ethereum'],
+  '.DXY': ['us', 'Dollar Index'], 'EUR=': ['eu', 'EUR/USD'], 'JPY=': ['jp', 'USD/JPY'], 'CNH=': ['cn', 'USD/CNH'], 'THB=': ['th', 'USD/THB']
+};
+const MK_KEY = ['.INX', '.IXIC', 'WTC-', 'XAU-CLS-LOW', '.DXY'];     // shown first in the strip
+const MK_WEST = new Set(['us', 'eu', 'de', 'gb', 'fr', 'ch', 'ca', 'it', 'es', 'nl']);
+const MK_ASSET = {
+  oil: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.4 6.5 8.2 6.5 12a6.5 6.5 0 0 1-13 0c0-3.8 3.2-7.6 6.5-12z"/></svg>',
+  gold: 'Au', btc: '₿', eth: 'Ξ'
+};
+let MKT = null, mkPer = 'chg1d', mkPaused = false, mkPos = 0, mkLast = 0, mkResume = 0;
+
+function mkGroup(g) {
+  const u = String(g || '').toUpperCase();
+  if (u.includes('STOCK') || u.includes('EQUIT')) return 'eq';
+  if (u.includes('BOND') || u.includes('YIELD')) return 'bd';
+  if (u.includes('COMMOD')) return 'cm';
+  if (u.includes('DIGITAL') || u.includes('CRYPTO')) return 'cr';
+  if (u.includes('CURRENC') || u.includes('FX')) return 'fx';
+  return 'ot';
+}
+function mkTitleCase(s) { return String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
+function mkPrep(m) {
+  return (m.items || []).filter(it => typeof it.last === 'number').map(it => {
+    const k = MK_MAP[it.ric] || null;
+    const g = mkGroup(it.group);
+    const icon = k ? k[0] : '';
+    return { ...it, g, icon, nameKey: k ? k[1] : null, fallback: mkTitleCase(it.name || it.mnemonic),
+             west: g === 'eq' && MK_WEST.has(icon), pct: g === 'bd' };
+  });
+}
+function mkName(it) { return it.nameKey ? (I18N.en[it.nameKey] ? t(it.nameKey) : it.nameKey) : it.fallback; }
+function mkIcon(it) {
+  if (MK_ASSET[it.icon]) return `<span class="mk-ico ${it.icon}" aria-hidden="true">${MK_ASSET[it.icon]}</span>`;
+  if (it.icon) return `<span class="mk-ico" aria-hidden="true"><span class="fi fi-${it.icon} fis"></span></span>`;
+  return `<span class="mk-ico" aria-hidden="true">${esc(mkName(it).charAt(0))}</span>`;
+}
+function mkFmt(v) {
+  const a = Math.abs(v);
+  if (a >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return v.toFixed(a < 2 ? 4 : a < 10 ? 3 : 2);
+}
+function mkChg(it) {
+  const v = it[mkPer];
+  if (typeof v !== 'number') return '<span class="mk-c fx">—</span>';
+  const s = (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  if (it.g === 'fx') {
+    const tag = it.ric === 'THB=' && v !== 0 ? ` <span class="mk-tag">${esc(t(v > 0 ? 'mktThbWeak' : 'mktThbStrong'))}</span>` : '';
+    return `<span class="mk-c fx">${s}</span>${tag}`;
+  }
+  return `<span class="mk-c ${v >= 0 ? 'up' : 'dn'}">${s}</span>`;
+}
+function mkVal(it) { return mkFmt(it.last) + (it.pct ? '%' : ''); }
+
+function renderMarket() {
+  const sec = document.getElementById('mkt');
+  if (!sec) return;
+  const items = MKT ? mkPrep(MKT) : [];
+  sec.hidden = !items.length;
+  if (!items.length) return;
+
+  const d = MKT.date ? new Date(MKT.date + 'T00:00:00') : null;
+  document.getElementById('mk-date').textContent = d && !isNaN(d) ? dtf({ day: 'numeric', month: 'short' }).format(d) : '';
+  document.getElementById('mk-lbl').title = (d && !isNaN(d) ? dtf({ day: 'numeric', month: 'long', year: 'numeric' }).format(d) + ' · ' : '') + t('mktDateTip');
+
+  // Strip: key items first, then everything else in Excel order; drawn twice for a seamless loop
+  const key = MK_KEY.map(r => items.find(it => it.ric === r)).filter(Boolean);
+  const order = [...key, ...items.filter(it => !key.includes(it))];
+  const one = order.map(it => `<div class="mk-it">${mkIcon(it)}<span class="n">${esc(mkName(it))}</span><span class="v">${mkVal(it)}</span>${mkChg(it)}</div>`).join('');
+  const strip = document.getElementById('mk-strip'), track = document.getElementById('mk-track');
+  track.innerHTML = one;
+  track.dataset.loop = '0';
+  if (track.scrollWidth > strip.clientWidth + 4) {
+    track.insertAdjacentHTML('beforeend', `<div class="mk-track" aria-hidden="true" style="display:contents">${one}</div>`);
+    track.dataset.loop = '1';
+  }
+
+  // Expanded view: 3 columns (US/EU stocks | Asia stocks + crypto | bonds + commodities + FX + other)
+  const grp = {
+    eqW: items.filter(it => it.g === 'eq' && it.west), eqA: items.filter(it => it.g === 'eq' && !it.west),
+    cr: items.filter(it => it.g === 'cr'), bd: items.filter(it => it.g === 'bd'),
+    cm: items.filter(it => it.g === 'cm'), fx: items.filter(it => it.g === 'fx'), ot: items.filter(it => it.g === 'ot')
+  };
+  const names = { eqW: 'mktGrpEqW', eqA: 'mktGrpEqA', cr: 'mktGrpCr', bd: 'mktGrpBd', cm: 'mktGrpCm', fx: 'mktGrpFx', ot: 'mktGrpOt' };
+  const col = keys => '<div>' + keys.filter(k => grp[k].length).map(k =>
+    `<div class="mk-gh">${esc(t(names[k]))}</div>` + grp[k].map(it =>
+      `<div class="mk-row">${mkIcon(it)}<span class="n">${esc(mkName(it))}</span><span class="v">${mkVal(it)}</span><span class="mk-cw">${mkChg(it)}</span></div>`).join('')
+  ).join('') + '</div>';
+  document.getElementById('mk-all').innerHTML = col(['eqW']) + col(['eqA', 'cr']) + col(['bd', 'cm', 'fx', 'ot']);
+  document.querySelectorAll('#mk-seg button').forEach(b => b.classList.toggle('on', b.dataset.p === mkPer));
+}
+
+function initMarket() {
+  const strip = document.getElementById('mk-strip'), track = document.getElementById('mk-track');
+  document.querySelectorAll('#mk-seg button').forEach(b => b.addEventListener('click', () => {
+    mkPer = b.dataset.p; mkPos = strip.scrollLeft; renderMarket(); strip.scrollLeft = mkPos;
+  }));
+  document.getElementById('mk-more').addEventListener('click', e => {
+    const btn = e.currentTarget, all = document.getElementById('mk-all');
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open);
+    all.hidden = !open;
+  });
+  // Slow auto-scroll; pauses while the pointer/finger/focus is on the strip
+  const pause = () => { mkPaused = true; };
+  const resume = (delay = 0) => { mkResume = performance.now() + delay; mkPaused = false; mkPos = strip.scrollLeft; };
+  strip.addEventListener('mouseenter', pause);
+  strip.addEventListener('mouseleave', () => resume());
+  strip.addEventListener('focusin', pause);
+  strip.addEventListener('focusout', () => resume());
+  strip.addEventListener('touchstart', pause, { passive: true });
+  strip.addEventListener('touchend', () => resume(3000), { passive: true });
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = 22;   // px per second
+  const tick = now => {
+    const dt = mkLast ? Math.min((now - mkLast) / 1000, 0.1) : 0;
+    mkLast = now;
+    const sec = document.getElementById('mkt');
+    if (!reduce && !mkPaused && now >= mkResume && track.dataset.loop === '1' && !sec.hidden && currentTab === 'overview') {
+      const half = track.scrollWidth / 2;
+      mkPos += SPEED * dt;
+      if (mkPos >= half) mkPos -= half;
+      strip.scrollLeft = mkPos;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.addEventListener('resize', () => { if (MKT) renderMarket(); });
 }
 
 // ── Tabs ──────────────────────────────────────────────────────
@@ -3549,6 +3751,7 @@ function cmdkPick(i) {
 
 
 applyI18n();
+initMarket();
 load();
 switchTab(location.hash === '#holiday' ? 'holiday' : location.hash === '#nav' ? 'nav' : 'overview');
 
