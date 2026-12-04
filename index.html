@@ -2537,7 +2537,7 @@ async function load() {
 // ── Overview: previous-day market strip (data.market from the Daily sheet) ──
 // Known RICs get a short name + flag/asset icon; unknown rows fall back to the Excel name.
 const MK_MAP = {
-  '.DJI': ['us', 'Dow Jones'], '.INX': ['us', 'S&P 500'], '.SPXEW1': ['us', 'S&P 500 EW'], '.IXIC': ['us', 'Nasdaq'],
+  '.DJI': ['us', 'Dow Jones'], '.INX': ['us', 'S&P 500'], '.SPXEW1': ['us', 'S&P 500 EW'], '.IXIC': ['us', 'Nasdaq'], '.NDX': ['us', 'Nasdaq 100'],
   '.RUT': ['us', 'Russell 2000'], '.STOXX': ['eu', 'STOXX 600'], '.GDAXI': ['de', 'DAX'], '.FTSE': ['gb', 'FTSE 100'],
   '.N225': ['jp', 'Nikkei 225'], '.HSI': ['hk', 'Hang Seng'], '.SSEC': ['cn', 'Shanghai'], '.KS11': ['kr', 'KOSPI'],
   '.BSESN': ['in', 'Sensex'], '.SETI': ['th', 'SET'], '.VNI': ['vn', 'VN Index'],
@@ -2546,7 +2546,7 @@ const MK_MAP = {
   'BTC=BTSP': ['btc', 'Bitcoin'], 'ETH=BTSP': ['eth', 'Ethereum'],
   '.DXY': ['us', 'Dollar Index'], 'EUR=': ['eu', 'EUR/USD'], 'JPY=': ['jp', 'USD/JPY'], 'CNH=': ['cn', 'USD/CNH'], 'THB=': ['th', 'USD/THB']
 };
-const MK_KEY = ['.INX', '.IXIC', 'WTC-', 'XAU-CLS-LOW', '.DXY'];     // shown first in the strip
+const MK_KEY = ['.INX', '.NDX', 'WTC-', 'XAU-CLS-LOW', '.DXY'];     // shown first in the strip
 const MK_WEST = new Set(['us', 'eu', 'de', 'gb', 'fr', 'ch', 'ca', 'it', 'es', 'nl']);
 const MK_ASSET = {
   oil: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.4 6.5 8.2 6.5 12a6.5 6.5 0 0 1-13 0c0-3.8 3.2-7.6 6.5-12z"/></svg>',
