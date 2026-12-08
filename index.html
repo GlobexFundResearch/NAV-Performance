@@ -2689,7 +2689,7 @@ function loadPortfolio() {
   if (window.PF) return Promise.resolve(window.PF);
   if (!pfLoading) pfLoading = new Promise((res, rej) => {
     const sc = document.createElement('script');
-    sc.src = 'portfolio.js?v=4.4';
+    sc.src = 'portfolio.js?v=4.4.1';
     sc.onload = () => { if (window.PF) res(window.PF); else { pfLoading = null; sc.remove(); rej(new Error('portfolio.js loaded but did not start')); } };
     sc.onerror = () => { pfLoading = null; sc.remove(); rej(new Error('portfolio.js not found (upload it next to index.html)')); };
     document.head.appendChild(sc);
