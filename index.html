@@ -1039,8 +1039,8 @@ body.on-overview-tab #compare-bar, body.on-diy-tab #compare-bar { display: none;
 <!-- Tabs -->
 <nav class="tabbar" role="tablist">
   <button class="tab-btn active" role="tab" data-tab="overview" onclick="switchTab('overview')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="tl-full" data-i18n="tabOverview">Overview</span><span class="tl-short" data-i18n="tabOverviewS">Overview</span></button>
-  <button class="tab-btn" role="tab" data-tab="diy" onclick="switchTab('diy')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="tl-full" data-i18n="tabDiy">DIY Portfolio</span><span class="tl-short" data-i18n="tabDiyS">DIY</span></button>
   <button class="tab-btn" role="tab" data-tab="nav" onclick="switchTab('nav')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span class="tl-full" data-i18n="tabNav">NAV Report</span><span class="tl-short" data-i18n="tabNavS">NAV Report</span></button>
+  <button class="tab-btn" role="tab" data-tab="diy" onclick="switchTab('diy')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="tl-full" data-i18n="tabDiy">DIY Portfolio</span><span class="tl-short" data-i18n="tabDiyS">DIY</span></button>
   <button class="tab-btn" role="tab" data-tab="holiday" onclick="switchTab('holiday')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="tl-full" data-i18n="tabHoliday">Fund Holiday Calendar</span><span class="tl-short" data-i18n="tabHolidayS">Fund Holiday Calendar</span></button>
   <div class="tab-tools">
     <button type="button" class="jump-btn" onclick="openCmdk()" aria-label="Jump to fund"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="jb-txt" data-i18n="jumpFund">Jump to fund</span><kbd>Ctrl K</kbd></button>
@@ -2690,8 +2690,8 @@ function loadPortfolio() {
   if (!pfLoading) pfLoading = new Promise((res, rej) => {
     const sc = document.createElement('script');
     sc.src = 'portfolio.js?v=4.4';
-    sc.onload = () => (window.PF ? res(window.PF) : rej(new Error('PF missing')));
-    sc.onerror = () => { pfLoading = null; rej(new Error('load failed')); };
+    sc.onload = () => { if (window.PF) res(window.PF); else { pfLoading = null; sc.remove(); rej(new Error('portfolio.js loaded but did not start')); } };
+    sc.onerror = () => { pfLoading = null; sc.remove(); rej(new Error('portfolio.js not found (upload it next to index.html)')); };
     document.head.appendChild(sc);
   });
   return pfLoading;
@@ -2722,7 +2722,10 @@ function switchTab(tab) {
     renderHolidayCal();
   } else if (tab === 'diy') {
     loadPortfolio().then(pf => { if (currentTab === 'diy') pf.render(); })
-      .catch(() => { document.getElementById('tab-diy').innerHTML = `<div class="ov-empty">${esc(t('pfLoadErr'))}</div>`; });
+      .catch(err => {
+        console.error('DIY portfolio:', err);
+        document.getElementById('tab-diy').innerHTML = `<div class="ov-empty">${esc(t('pfLoadErr'))}<br><small style="opacity:.7">${esc(String(err && err.message || err))}</small></div>`;
+      });
   } else if (tab === 'overview') {
     if (allFunds.length) renderFeatureCards();
   } else {
