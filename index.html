@@ -911,7 +911,7 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 @media (max-width: 720px) { .rd-row { grid-template-columns: minmax(0, 1fr) 96px 44px 24px; gap: 6px; } }
 
 /* ── Overview tab: period switch, summary tiles, risk–return map ── */
-body.on-overview-tab #compare-bar { display: none; }
+body.on-overview-tab #compare-bar, body.on-diy-tab #compare-bar { display: none; }
 .ov { padding-bottom: 0; }
 .ov-bar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; margin: 14px 20px 0; }
 .ov-bar-lbl { font-size: 12px; color: var(--muted); }
@@ -1027,7 +1027,7 @@ body.on-overview-tab #compare-bar { display: none; }
         <span class="h-title" data-i18n="title">GBS Fund Dashboard</span>
         <span class="h-tag" data-i18n="internal">Internal use only</span>
       </div>
-      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.3 Beta</span></div>
+      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.4 Beta</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -1039,6 +1039,7 @@ body.on-overview-tab #compare-bar { display: none; }
 <!-- Tabs -->
 <nav class="tabbar" role="tablist">
   <button class="tab-btn active" role="tab" data-tab="overview" onclick="switchTab('overview')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="tl-full" data-i18n="tabOverview">Overview</span><span class="tl-short" data-i18n="tabOverviewS">Overview</span></button>
+  <button class="tab-btn" role="tab" data-tab="diy" onclick="switchTab('diy')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="tl-full" data-i18n="tabDiy">DIY Portfolio</span><span class="tl-short" data-i18n="tabDiyS">DIY</span></button>
   <button class="tab-btn" role="tab" data-tab="nav" onclick="switchTab('nav')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span class="tl-full" data-i18n="tabNav">NAV Report</span><span class="tl-short" data-i18n="tabNavS">NAV Report</span></button>
   <button class="tab-btn" role="tab" data-tab="holiday" onclick="switchTab('holiday')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="tl-full" data-i18n="tabHoliday">Fund Holiday Calendar</span><span class="tl-short" data-i18n="tabHolidayS">Fund Holiday Calendar</span></button>
   <div class="tab-tools">
@@ -1122,6 +1123,9 @@ body.on-overview-tab #compare-bar { display: none; }
     <div class="ov-note" data-i18n="mapNote">Each dot is one fund. Axes are trimmed to fit most funds; funds beyond the edge sit on the border. Not investment advice.</div>
   </section>
 </div>
+
+<!-- DIY Portfolio tab: filled by portfolio.js, loaded only when the tab is opened -->
+<div id="tab-diy" hidden></div>
 
 <div id="tab-nav" hidden>
 
@@ -1357,14 +1361,15 @@ let LANG = (() => { try { return localStorage.getItem('navLang') === 'th' ? 'th'
 const I18N = {
   en: {
     title: 'GBS Fund Dashboard', internal: 'Internal use only',
-    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.3 Beta', tagline: 'Markets · Fund performance · Momentum signals',
+    source: 'Source: LSEG Refinitiv Data Platform', version: 'Version 4.4 Beta', tagline: 'Markets · Fund performance · Momentum signals',
     invWarn: 'Warning: Investors should understand the product characteristics, return conditions and risks before making an investment decision. Past performance of a mutual fund is not a guarantee of future performance.',
     mktTitle: 'Markets', mktAll: 'All', mktDateTip: 'Previous trading day · Source: LSEG',
     mktGrpEqW: 'US / Europe stocks', mktGrpEqA: 'Asia stocks', mktGrpCr: 'Crypto', mktGrpBd: 'Bond yields', mktGrpCm: 'Commodities', mktGrpFx: 'Currencies', mktGrpOt: 'Other',
     mktThbWeak: 'THB weaker', mktThbStrong: 'THB stronger', mktOil: 'WTI Oil', mktGold: 'Gold',
     createdBy: 'Created by GBS Fund Research', funds: 'funds',
     tabOverview: 'Overview', tabNav: 'NAV Report', tabHoliday: 'Fund Holiday Calendar',
-    tabOverviewS: 'Overview', tabNavS: 'NAV', tabHolidayS: 'Holidays',
+    tabOverviewS: 'Overview', tabNavS: 'NAV', tabHolidayS: 'Holidays', tabDiy: 'DIY Portfolio', tabDiyS: 'DIY',
+    pfAddBtn: 'Add to DIY portfolio', pfInBtn: 'In DIY portfolio · open', pfAdded: 'Added to DIY portfolio', pfLoadErr: 'Could not load the DIY portfolio. Please refresh the page.',
     glPeriod: 'Top gainers / losers period', mapTitle: 'Risk–return map', mapSub: '{n} funds · 1-year volatility vs 1-year return · dashed lines = median of all funds',
     phGrp: 'Compare groups (max 3)', maxGrp: 'You can pick up to 3 groups', mapFind: 'Find a fund on the map', mapHide: 'Hide funds outside groups',
     mapX: 'Volatility 1Y (%) → more risk', mapY: 'Return 1Y (%)',
@@ -1427,14 +1432,15 @@ const I18N = {
   },
   th: {
     title: 'GBS Fund Dashboard', internal: 'ใช้ภายในเท่านั้น',
-    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.3 Beta', tagline: 'ภาพรวมตลาด · ผลการดำเนินงานกองทุน · สัญญาณ Momentum',
+    source: 'แหล่งข้อมูล: LSEG Refinitiv Data Platform', version: 'เวอร์ชัน 4.4 Beta', tagline: 'ภาพรวมตลาด · ผลการดำเนินงานกองทุน · สัญญาณ Momentum',
     invWarn: 'คำเตือน: ผู้ลงทุนควรทำความเข้าใจลักษณะสินค้า เงื่อนไขผลตอบแทน และความเสี่ยงก่อนตัดสินใจลงทุน ผลการดำเนินงานในอดีตของกองทุนรวม มิได้เป็นสิ่งยืนยันถึงผลการดำเนินงานในอนาคต',
     mktTitle: 'ตลาด', mktAll: 'ทั้งหมด', mktDateTip: 'วันทำการก่อนหน้า · ที่มา LSEG',
     mktGrpEqW: 'หุ้นสหรัฐฯ / ยุโรป', mktGrpEqA: 'หุ้นเอเชีย', mktGrpCr: 'คริปโต', mktGrpBd: 'อัตราผลตอบแทนพันธบัตร', mktGrpCm: 'สินค้าโภคภัณฑ์', mktGrpFx: 'ค่าเงิน', mktGrpOt: 'อื่น ๆ',
     mktThbWeak: 'บาทอ่อน', mktThbStrong: 'บาทแข็ง', mktOil: 'น้ำมัน WTI', mktGold: 'ทองคำ',
     createdBy: 'จัดทำโดย GBS Fund Research', funds: 'กองทุน',
     tabOverview: 'ภาพรวม', tabNav: 'รายงาน NAV', tabHoliday: 'ปฏิทินวันหยุดกองทุน',
-    tabOverviewS: 'ภาพรวม', tabNavS: 'NAV', tabHolidayS: 'วันหยุด',
+    tabOverviewS: 'ภาพรวม', tabNavS: 'NAV', tabHolidayS: 'วันหยุด', tabDiy: 'จัดพอร์ต DIY', tabDiyS: 'พอร์ต',
+    pfAddBtn: 'เพิ่มเข้าพอร์ต DIY', pfInBtn: 'อยู่ในพอร์ต DIY · เปิดดู', pfAdded: 'เพิ่มเข้าพอร์ต DIY แล้ว', pfLoadErr: 'โหลดหน้าจัดพอร์ตไม่สำเร็จ กรุณารีเฟรชหน้า',
     glPeriod: 'ช่วงเวลาของผลตอบแทนสูงสุด / ต่ำสุด', mapTitle: 'แผนที่ความเสี่ยงกับผลตอบแทน', mapSub: '{n} กองทุน · ความผันผวน 1 ปี เทียบผลตอบแทน 1 ปี · เส้นประ = ค่ากลางของทุกกอง',
     phGrp: 'เลือกกลุ่มเพื่อเทียบ (สูงสุด 3)', maxGrp: 'เลือกได้สูงสุด 3 กลุ่ม', mapFind: 'ค้นหากองบนกราฟ', mapHide: 'ซ่อนกองนอกกลุ่ม',
     mapX: 'ความผันผวน 1Y (%) → เสี่ยงมากขึ้น', mapY: 'ผลตอบแทน 1Y (%)',
@@ -1592,6 +1598,7 @@ function setLang(lang) {
     renderMarket();
   }
   if (currentTab === 'holiday') renderHolidayCal();
+  if (currentTab === 'diy' && window.PF) window.PF.render();
   updateCompareBar();
   updateStickyOffset();
 }
@@ -2528,6 +2535,7 @@ async function load() {
     renderFeatureCards();
     initHolidayData();
     if (currentTab === 'holiday') renderHolidayCal();
+    if (currentTab === 'diy' && window.PF) window.PF.render();
 
   } catch (e) {
     document.getElementById('maintenance-overlay').style.display = 'flex';
@@ -2674,8 +2682,27 @@ function initMarket() {
 
 // ── Tabs ──────────────────────────────────────────────────────
 let currentTab = 'nav';
+// DIY Portfolio lives in portfolio.js and is fetched only the first time its tab
+// (or "Add to DIY portfolio") is used, so the main page loads as fast as before.
+let pfLoading = null;
+function loadPortfolio() {
+  if (window.PF) return Promise.resolve(window.PF);
+  if (!pfLoading) pfLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'portfolio.js?v=4.4';
+    sc.onload = () => (window.PF ? res(window.PF) : rej(new Error('PF missing')));
+    sc.onerror = () => { pfLoading = null; rej(new Error('load failed')); };
+    document.head.appendChild(sc);
+  });
+  return pfLoading;
+}
+function pfHas(id) {
+  if (window.PF) return window.PF.has(id);
+  try { return ((JSON.parse(localStorage.getItem('navPf') || '{}') || {}).items || []).some(x => x.id === id); } catch { return false; }
+}
+
 function switchTab(tab) {
-  if (!['overview', 'nav', 'holiday'].includes(tab)) tab = 'overview';
+  if (!['overview', 'diy', 'nav', 'holiday'].includes(tab)) tab = 'overview';
   currentTab = tab;
   document.querySelectorAll('.tab-btn').forEach(b => {
     const on = b.dataset.tab === tab;
@@ -2685,12 +2712,17 @@ function switchTab(tab) {
   document.getElementById('tab-overview').hidden = tab !== 'overview';
   document.getElementById('tab-nav').hidden = tab !== 'nav';
   document.getElementById('tab-holiday').hidden = tab !== 'holiday';
+  document.getElementById('tab-diy').hidden = tab !== 'diy';
+  document.body.classList.toggle('on-diy-tab', tab === 'diy');
   document.body.classList.toggle('on-holiday-tab', tab === 'holiday');
   document.body.classList.toggle('on-overview-tab', tab === 'overview');
   if (tab !== 'nav') closeDetail();
   history.replaceState(null, '', tab === 'overview' ? location.pathname + location.search : '#' + tab);
   if (tab === 'holiday') {
     renderHolidayCal();
+  } else if (tab === 'diy') {
+    loadPortfolio().then(pf => { if (currentTab === 'diy') pf.render(); })
+      .catch(() => { document.getElementById('tab-diy').innerHTML = `<div class="ov-empty">${esc(t('pfLoadErr'))}</div>`; });
   } else if (tab === 'overview') {
     if (allFunds.length) renderFeatureCards();
   } else {
@@ -3170,6 +3202,7 @@ function renderDetail() {
     <div class="fd-actions">
       <button type="button" class="fd-btn${inCmp ? '' : ' primary'}" data-cmp="${escAttr(f.id)}">${inCmp ? t('fdRemove') : t('fdAdd')}</button>
       <button type="button" class="fd-btn" data-cal="${escAttr(holKeyFor(f.mutual_fund))}">${t('fdOpenCal')}</button>
+      <button type="button" class="fd-btn" data-pf="${escAttr(f.id)}">${pfHas(f.id) ? t('pfInBtn') : '+ ' + t('pfAddBtn')}</button>
     </div>
     <div class="fd-warn">${esc(t('invWarn'))}</div>`;
 }
@@ -3731,6 +3764,13 @@ function cmdkPick(i) {
   document.getElementById('fd').addEventListener('click', e => {
     const c = e.target.closest('[data-cmp]');
     if (c) { const id = c.dataset.cmp; toggleCompare(id, !selectedIds.has(id)); return; }
+    const pb = e.target.closest('[data-pf]');
+    if (pb) {
+      const id = pb.dataset.pf;
+      if (pfHas(id)) { switchTab('diy'); return; }
+      loadPortfolio().then(pf => { if (pf.add(id)) showToast(t('pfAdded')); renderDetail(); }).catch(() => showToast(t('pfLoadErr')));
+      return;
+    }
     const k = e.target.closest('[data-cal]');
     if (k) { closeDetail(); switchTab('holiday'); if (FUND_HOLIDAYS[k.dataset.cal]) selectHolFund(k.dataset.cal); return; }
     const p = e.target.closest('tr[data-pick]');
@@ -3776,7 +3816,11 @@ function cmdkPick(i) {
 applyI18n();
 initMarket();
 load();
-switchTab(location.hash === '#holiday' ? 'holiday' : location.hash === '#nav' ? 'nav' : 'overview');
+(() => {
+  const [h0, q] = location.hash.slice(1).split('?');
+  if (h0 === 'diy' && q) window.PF_SHARE = q;
+  switchTab(['holiday', 'nav', 'diy'].includes(h0) ? h0 : 'overview');
+})();
 
 // ── Sticky table header offset (header + tabs + filterbar height can vary by content/font) ──
 function updateStickyOffset() {
