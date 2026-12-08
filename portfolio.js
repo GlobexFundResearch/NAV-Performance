@@ -17,6 +17,8 @@
     pfCcyNote: "Returns are based on the master fund's units, in the currency of the country where it is registered (e.g. USD). Exchange-rate effects versus THB are not included.",
     pfFunds: 'Funds in portfolio', pfSum: 'Total {n}%', pfSumBad: 'Total {n}% (should be 100%)',
     pfColFund: 'Fund', pfColW: 'Weight', pfColAmt: 'Amount',
+    pfLocked: 'Locked at this weight · click to unlock', pfUnlocked: 'Shares the rest equally · click to lock',
+    pfLockHint: 'Funds you edit are locked; the unlocked funds share the rest equally so the total stays 100%.',
     pfSearch: 'Search and add a fund (code or name)', pfEqual: 'Split equally', pfLink: 'Copy portfolio link', pfClear: 'Clear',
     pfLinkCopied: 'Portfolio link copied', pfLinkOpened: 'Opened portfolio from link', pfAdded: 'Added to DIY portfolio', pfFull: 'Maximum {n} funds',
     pfEmptyH: 'Build your own portfolio', pfEmptyP: 'Search for funds above, or use "Add to DIY portfolio" in any fund’s detail panel.',
@@ -40,6 +42,8 @@
     pfCcyNote: 'ผลตอบแทนอ้างอิงหน่วยลงทุนของกองทุนหลัก ซึ่งเป็นสกุลเงินตามประเทศที่จดทะเบียน (เช่น USD) ยังไม่รวมผลของอัตราแลกเปลี่ยนเทียบเงินบาท',
     pfFunds: 'กองทุนในพอร์ต', pfSum: 'รวม {n}%', pfSumBad: 'รวม {n}% (ควรเป็น 100%)',
     pfColFund: 'กองทุน', pfColW: 'สัดส่วน', pfColAmt: 'จำนวนเงิน',
+    pfLocked: 'ล็อคสัดส่วนนี้ไว้ · คลิกเพื่อปลดล็อค', pfUnlocked: 'แบ่งส่วนที่เหลือเท่ากัน · คลิกเพื่อล็อค',
+    pfLockHint: 'กองที่แก้สัดส่วนแล้วจะถูกล็อคไว้ กองที่ยังไม่ล็อคจะแบ่งส่วนที่เหลือเท่ากัน รวมเป็น 100% เสมอ',
     pfSearch: 'ค้นหาและเพิ่มกองทุน (รหัสหรือชื่อ)', pfEqual: 'แบ่งเท่ากัน', pfLink: 'คัดลอกลิงก์พอร์ต', pfClear: 'ล้าง',
     pfLinkCopied: 'คัดลอกลิงก์พอร์ตแล้ว', pfLinkOpened: 'เปิดพอร์ตจากลิงก์แล้ว', pfAdded: 'เพิ่มเข้าพอร์ต DIY แล้ว', pfFull: 'เพิ่มได้สูงสุด {n} กอง',
     pfEmptyH: 'เริ่มจัดพอร์ตของคุณ', pfEmptyP: 'ค้นหากองทุนด้านบน หรือกด "เพิ่มเข้าพอร์ต DIY" ในหน้ารายละเอียดกองทุน',
@@ -75,7 +79,7 @@
 .pf-note .ico { width: 14px; height: 14px; margin-top: 1px; }
 .pf-ccy { flex: 1; min-width: 240px; padding-bottom: 4px; }
 .pf-ok { color: var(--pos); } .pf-bad { color: var(--neg); }
-.pf-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) minmax(90px, 150px) 64px 110px 26px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.pf-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) minmax(90px, 150px) 88px 110px 26px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
 .pf-row.pf-rh { color: var(--muted); font-size: 11px; padding: 0 0 4px; }
 .pf-dot { width: 10px; height: 10px; border-radius: 50%; }
 .pf-fc { min-width: 0; }
@@ -86,6 +90,12 @@
 .pf-row input[type=range] { width: 100%; accent-color: var(--accent); }
 .pf-w { width: 64px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); text-align: right; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .pf-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-wc { display: inline-flex; align-items: center; gap: 2px; justify-self: end; }
+.pf-lk { width: 22px; height: 22px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); opacity: .45; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.pf-lk .ico { width: 13px; height: 13px; }
+.pf-lk:hover { background: var(--hover); opacity: 1; }
+.pf-lk.on { color: var(--accent); opacity: 1; }
+.pf-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .pf-x { width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .pf-x:hover { background: var(--hover); color: var(--neg); }
 .pf-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
@@ -140,12 +150,12 @@
 @media (max-width: 720px) {
   .pf-page { padding: 12px 12px 0; }
   .pf-card { padding: 12px; }
-  .pf-row { grid-template-columns: 10px minmax(0, 1fr) 64px 26px; row-gap: 6px; }
+  .pf-row { grid-template-columns: 10px minmax(0, 1fr) 88px 26px; row-gap: 6px; }
   .pf-row.pf-rh { display: none; }
   .pf-row .pf-fc { grid-column: 2 / 4; }
   .pf-row .pf-x { grid-column: 4; grid-row: 1; }
   .pf-row input[type=range] { grid-column: 2 / 3; grid-row: 2; }
-  .pf-row .pf-w { grid-column: 3; grid-row: 2; }
+  .pf-row .pf-wc { grid-column: 3; grid-row: 2; }
   .pf-row .pf-num { grid-column: 2 / 4; grid-row: 3; text-align: left; color: var(--text-2); font-size: 11.5px; }
   .pf-met .v { font-size: 19px; }
 }`;
@@ -158,17 +168,22 @@
   const PERS = [['pctmtd', 'MTD'], ['pct1w', '1W'], ['pct1m', '1M'], ['pct3m', '3M'], ['pct1y', '1Y']];
   const COLORS = ['var(--s1)', 'var(--s4)', 'var(--s2)', 'var(--s3)', 'var(--s5)', '#6b7a99', '#b7791f', '#2f855a', '#c05621', '#805ad5'];
   const MOM_VAR = { Strong: '--mom-strong', Rising: '--mom-rising', Recovery: '--mom-recovery', Neutral: '--mom-neutral', Fading: '--mom-fading', Downtrend: '--mom-downtrend', NoData: '--border-strong' };
-  let S = { items: [], amt: 1000000, per: 'pct1y', auto: true };
+  // items: [{id, w, lk}] — lk > 0 means the user set this weight by hand (locked);
+  // the number is the edit order, so the oldest lock is the first to give way.
+  let S = { items: [], amt: 1000000, per: 'pct1y' };
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.items)) S = { ...S, ...j }; } catch {}
+  let SEQ = S.items.reduce((m, x) => Math.max(m, x.lk || 0), 0);
+  if (S.auto === false && !SEQ) S.items.forEach(x => { x.lk = ++SEQ; });   // state saved by v4.4: hand-set weights count as locked
+  delete S.auto;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Shared link: #diy?p=ID:W,ID:W&a=AMOUNT  (read once by index.html into window.PF_SHARE)
   if (window.PF_SHARE) {
     const q = new URLSearchParams(window.PF_SHARE);
     const items = (q.get('p') || '').split(',').map(s => s.split(':')).filter(a => a[0])
-      .map(([id, w]) => ({ id: decodeURIComponent(id), w: Math.max(0, Math.min(100, Math.round(+w) || 0)) })).slice(0, MAX);
+      .map(([id, w]) => ({ id: decodeURIComponent(id), w: Math.max(0, Math.min(100, Math.round(+w) || 0)), lk: ++SEQ })).slice(0, MAX);
     if (items.length) {
-      S.items = items; S.auto = false;
+      S.items = items;
       const a = +q.get('a'); if (a > 0) S.amt = Math.round(a);
       save();
       setTimeout(() => showToast(t('pfLinkOpened')), 300);
@@ -181,6 +196,8 @@
   const I_BAG = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>';
   const I_INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
   const I_X = '<path d="M6 6l12 12M18 6L6 18"/>';
+  const I_LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  const I_UNLOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
   const baht = v => (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('en-US');
   const pc = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}%`;
   const num = v => typeof v === 'number' && isFinite(v);
@@ -201,18 +218,35 @@
   function add(id) {
     if (!fundById(id) || S.items.some(x => x.id === id)) return false;
     if (S.items.length >= MAX) { showToast(t('pfFull', { n: MAX })); return false; }
-    const tot = S.items.reduce((a, x) => a + x.w, 0);
-    S.items.push({ id, w: 0 });
-    if (S.auto !== false || S.items.length === 1) { S.auto = true; splitEqual(); }
-    else S.items[S.items.length - 1].w = Math.max(0, 100 - tot);   // weights set by hand: give the new fund what is left
+    S.items.push({ id, w: 0, lk: 0 });
+    rebalance(null);   // the new fund shares what the locked funds leave
     save();
     return true;
   }
-  function splitEqual() {
-    const n = S.items.length; if (!n) return;
-    const base = Math.floor(100 / n); let rest = 100 - base * n;
-    S.items.forEach(x => { x.w = base + (rest-- > 0 ? 1 : 0); });
+  // Whole-number equal split of `total` over `arr` (leftover 1s go to the first funds).
+  function spread(arr, total) {
+    const n = arr.length; if (!n) return;
+    const base = Math.floor(total / n); let rest = total - base * n;
+    arr.forEach(x => { x.w = base + (rest-- > 0 ? 1 : 0); });
   }
+  // Keep the total at 100%: locked funds keep their weight and unlocked funds share the rest
+  // equally. `ed` is the fund just edited. If the edit cannot fit, the oldest locks are released
+  // one by one until it does.
+  function rebalance(ed) {
+    const its = S.items.filter(x => fundById(x.id));
+    if (!its.length) return;
+    if (ed && its.length === 1) { ed.w = 100; return; }
+    const others = its.filter(x => x !== ed);
+    for (;;) {
+      const locked = others.filter(x => x.lk), free = others.filter(x => !x.lk);
+      const rem = 100 - (ed ? ed.w : 0) - locked.reduce((a, x) => a + x.w, 0);
+      if (free.length && rem >= 0) { spread(free, rem); return; }
+      if (!free.length && rem === 0) return;
+      if (!locked.length) return;
+      locked.reduce((o, x) => (x.lk < o.lk ? x : o)).lk = 0;
+    }
+  }
+  function splitEqual() { S.items.forEach(x => { x.lk = 0; }); rebalance(null); }
 
   // ── math ──
   function calc(R) {
@@ -256,8 +290,8 @@
         <span class="pf-dot" style="background:${r.color}"></span>
         <div class="pf-fc"><b data-open="${escAttr(r.f.id)}" title="${escAttr(r.f.mutual_fund)}">${esc(r.f.mutual_fund)}${r.f.category === 'ETF' ? '<span class="pf-etf">ETF</span>' : ''}</b>
           <span title="${escAttr(r.f.fund_name)}">${esc(r.f.fund_name || '')} · ${esc(trCls(r.f.classification))}</span></div>
-        <input type="range" min="0" max="100" step="5" value="${r.w}" data-w aria-label="${escAttr(t('pfColW') + ' ' + r.f.mutual_fund)}">
-        <input class="pf-w" type="number" min="0" max="100" step="1" value="${r.w}" data-wn aria-label="${escAttr(t('pfColW'))} %">
+        <input type="range" min="0" max="100" step="1" value="${r.w}" data-w aria-label="${escAttr(t('pfColW') + ' ' + r.f.mutual_fund)}">
+        <span class="pf-wc"><button type="button" class="pf-lk${r.it.lk ? ' on' : ''}" data-lk title="${escAttr(t(r.it.lk ? 'pfLocked' : 'pfUnlocked'))}" aria-pressed="${r.it.lk ? 'true' : 'false'}">${ICO(r.it.lk ? I_LOCK : I_UNLOCK)}</button><input class="pf-w" type="number" min="0" max="100" step="1" value="${r.w}" data-wn aria-label="${escAttr(t('pfColW'))} %"></span>
         <span class="pf-num" data-amt>${baht(S.amt * r.w / 100)}</span>
         <button type="button" class="pf-x" data-rm aria-label="Remove">${ICO(I_X)}</button>
       </div>`).join('');
@@ -270,7 +304,7 @@
           <div class="pf-note pf-ccy">${ICO(I_INFO)}<span>${esc(t('pfCcyNote'))}</span></div>
         </div>
         <div class="pf-h">${ICO(I_BAG)}${esc(t('pfFunds'))} <span class="pf-r" id="pf-sum">${R.length ? `<span class="${sumOk ? 'pf-ok' : 'pf-bad'}">${esc(t(sumOk ? 'pfSum' : 'pfSumBad', { n: c.tot }))}</span>` : ''}</span></div>
-        ${R.length ? `<div class="pf-row pf-rh"><span></span><span>${esc(t('pfColFund'))}</span><span>${esc(t('pfColW'))}</span><span></span><span class="pf-num">${esc(t('pfColAmt'))}</span><span></span></div>${rowHtml}`
+        ${R.length ? `<div class="pf-row pf-rh"><span></span><span>${esc(t('pfColFund'))}</span><span>${esc(t('pfColW'))}</span><span></span><span class="pf-num">${esc(t('pfColAmt'))}</span><span></span></div>${rowHtml}<div class="pf-hint">${esc(t('pfLockHint'))}</div>`
                    : `<div class="pf-empty"><b>${esc(t('pfEmptyH'))}</b><span>${esc(t('pfEmptyP'))}</span></div>`}
         <div class="pf-tools">
           <div class="pf-search">${ICO('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="pf-q" autocomplete="off" placeholder="${escAttr(t('pfSearch'))}"><div class="pf-dd" id="pf-dd" hidden></div></div>
@@ -401,27 +435,45 @@
       amt.addEventListener('change', () => { const v = Math.round(+amt.value.replace(/[^0-9.]/g, '')); S.amt = v > 0 ? v : 0; refresh(); });
       amt.addEventListener('keydown', e => { if (e.key === 'Enter') amt.blur(); });
     }
+    // Light update of every row while dragging/typing; the full re-render happens on release.
+    const paint = () => {
+      box.querySelectorAll('.pf-row[data-i]').forEach(row => {
+        const it = S.items[+row.dataset.i], nb = row.querySelector('[data-wn]');
+        row.querySelector('[data-w]').value = it.w;
+        if (document.activeElement !== nb || +nb.value !== it.w) nb.value = it.w;
+        row.querySelector('[data-amt]').textContent = baht(S.amt * it.w / 100);
+        const lb = row.querySelector('[data-lk]');
+        lb.classList.toggle('on', !!it.lk); lb.innerHTML = ICO(it.lk ? I_LOCK : I_UNLOCK);
+      });
+      const tot = S.items.reduce((a, x) => a + (fundById(x.id) ? x.w : 0), 0);
+      const ok = tot === 100;
+      box.querySelector('#pf-sum').innerHTML = `<span class="${ok ? 'pf-ok' : 'pf-bad'}">${esc(t(ok ? 'pfSum' : 'pfSumBad', { n: tot }))}</span>`;
+    };
     box.querySelectorAll('.pf-row[data-i]').forEach(row => {
       const i = +row.dataset.i, rng = row.querySelector('[data-w]'), nb = row.querySelector('[data-wn]');
-      const live = v => {   // light update while dragging; full re-render on release
-        S.auto = false;
-        S.items[i].w = Math.max(0, Math.min(100, Math.round(v) || 0));
-        rng.value = nb.value = S.items[i].w;
-        row.querySelector('[data-amt]').textContent = baht(S.amt * S.items[i].w / 100);
-        const tot = S.items.reduce((a, x) => a + (fundById(x.id) ? x.w : 0), 0);
-        const ok = tot === 100;
-        box.querySelector('#pf-sum').innerHTML = `<span class="${ok ? 'pf-ok' : 'pf-bad'}">${esc(t(ok ? 'pfSum' : 'pfSumBad', { n: tot }))}</span>`;
+      const live = v => {   // editing a fund locks it; the unlocked funds share the rest equally
+        const it = S.items[i];
+        it.w = Math.max(0, Math.min(100, Math.round(v) || 0));
+        it.lk = ++SEQ;
+        rebalance(it);
+        paint();
       };
       rng.addEventListener('input', () => live(+rng.value));
       rng.addEventListener('change', refresh);
-      nb.addEventListener('input', () => live(+nb.value));
+      nb.addEventListener('input', () => { if (nb.value !== '') live(+nb.value); });
       nb.addEventListener('change', refresh);
-      row.querySelector('[data-rm]').addEventListener('click', () => { S.items.splice(i, 1); if (S.auto) splitEqual(); refresh(); });
+      nb.addEventListener('keydown', e => { if (e.key === 'Enter') nb.blur(); });
+      row.querySelector('[data-lk]').addEventListener('click', () => {
+        const it = S.items[i];
+        if (it.lk) { it.lk = 0; rebalance(null); } else it.lk = ++SEQ;   // unlock: rejoin the equal share; lock: keep the current weight
+        refresh();
+      });
+      row.querySelector('[data-rm]').addEventListener('click', () => { S.items.splice(i, 1); rebalance(null); refresh(); });
       row.querySelector('[data-open]').addEventListener('click', e => { selectFund(e.currentTarget.dataset.open); });
     });
     box.querySelectorAll('#pf-per [data-p]').forEach(b => b.addEventListener('click', () => { S.per = b.dataset.p; refresh(); }));
-    const eq = box.querySelector('#pf-eq'); if (eq) eq.addEventListener('click', () => { S.auto = true; splitEqual(); refresh(); });
-    const clr = box.querySelector('#pf-clear'); if (clr) clr.addEventListener('click', () => { S.items = []; S.auto = true; refresh(); });
+    const eq = box.querySelector('#pf-eq'); if (eq) eq.addEventListener('click', () => { splitEqual(); refresh(); });
+    const clr = box.querySelector('#pf-clear'); if (clr) clr.addEventListener('click', () => { S.items = []; refresh(); });
     const lk = box.querySelector('#pf-link'); if (lk) lk.addEventListener('click', copyLink);
 
     const q = box.querySelector('#pf-q'), dd = box.querySelector('#pf-dd');
