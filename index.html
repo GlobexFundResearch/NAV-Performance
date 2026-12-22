@@ -13,7 +13,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="assets/style.css?v=4.6">
+<link rel="stylesheet" href="assets/style.css?v=4.7">
 </head>
 <body>
 
@@ -35,7 +35,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
         <span class="h-title" data-i18n="title">GBS Fund Dashboard</span>
         <span class="h-tag" data-i18n="internal">Internal use only</span>
       </div>
-      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.6 Beta</span></div>
+      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.7 Beta</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -47,7 +47,9 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 <!-- Tabs -->
 <nav class="tabbar" role="tablist">
   <button class="tab-btn active" role="tab" data-tab="overview" onclick="switchTab('overview')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="tl-full" data-i18n="tabOverview">Overview</span><span class="tl-short" data-i18n="tabOverviewS">Overview</span></button>
+  <button class="tab-btn" role="tab" data-tab="breadth" onclick="switchTab('breadth')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-5"/><path d="M4 21h16"/></svg><span class="tl-full" data-i18n="tabBreadth">Market Breadth</span><span class="tl-short" data-i18n="tabBreadthS">Breadth</span></button>
   <button class="tab-btn" role="tab" data-tab="nav" onclick="switchTab('nav')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span class="tl-full" data-i18n="tabNav">NAV Report</span><span class="tl-short" data-i18n="tabNavS">NAV Report</span></button>
+  <button class="tab-btn" role="tab" data-tab="peer" onclick="switchTab('peer')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21V5h6v16M3 21v-9h6M15 21v-6h6v6M2 21h20"/></svg><span class="tl-full" data-i18n="tabPeer">Peer Ranking</span><span class="tl-short" data-i18n="tabPeerS">Ranking</span></button>
   <button class="tab-btn" role="tab" data-tab="diy" onclick="switchTab('diy')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="tl-full" data-i18n="tabDiy">DIY Portfolio</span><span class="tl-short" data-i18n="tabDiyS">DIY</span></button>
   <button class="tab-btn" role="tab" data-tab="holiday" onclick="switchTab('holiday')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span class="tl-full" data-i18n="tabHoliday">Fund Holiday Calendar</span><span class="tl-short" data-i18n="tabHolidayS">Fund Holiday Calendar</span></button>
   <div class="tab-tools">
@@ -132,6 +134,12 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
   </section>
 </div>
 
+<!-- Market Breadth tab: filled by breadth.js, loaded only when the tab is opened -->
+<div id="tab-breadth" hidden></div>
+
+<!-- Peer Ranking tab: filled by peers.js, loaded only when the tab is opened -->
+<div id="tab-peer" hidden></div>
+
 <!-- DIY Portfolio tab: filled by portfolio.js, loaded only when the tab is opened -->
 <div id="tab-diy" hidden></div>
 
@@ -147,6 +155,8 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
       <kbd class="kbd" title="Press / to search">/</kbd>
     </div>
     <button type="button" class="reset-btn" id="reset-btn" onclick="resetView()" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-i18n="reset">Reset</span></button>
+    <!-- List sent from the Market Breadth tab (click to clear) -->
+    <button type="button" class="list-chip" id="list-chip" onclick="clearNavList()" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l4-5"/></svg><span id="list-chip-t"></span><svg class="ico x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
     <!-- Desktop filters -->
     <div class="ss-wrap desktop-only" id="ss-type-wrap">
@@ -357,12 +367,12 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 </div>
 
 <!-- Page code lives in assets/ (see the header of each file). Order matters: main.js last. -->
-<script src="assets/i18n.js?v=4.6"></script>
-<script src="assets/core.js?v=4.6"></script>
-<script src="assets/overview.js?v=4.6"></script>
-<script src="assets/nav-report.js?v=4.6"></script>
-<script src="assets/holiday.js?v=4.6"></script>
-<script src="assets/main.js?v=4.6"></script>
+<script src="assets/i18n.js?v=4.7"></script>
+<script src="assets/core.js?v=4.7"></script>
+<script src="assets/overview.js?v=4.7"></script>
+<script src="assets/nav-report.js?v=4.7"></script>
+<script src="assets/holiday.js?v=4.7"></script>
+<script src="assets/main.js?v=4.7"></script>
 <script src="nav_data.js"></script>
 </body>
 </html>
