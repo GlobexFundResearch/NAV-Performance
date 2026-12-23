@@ -91,6 +91,7 @@ table.br-tb { min-width: 720px; table-layout: auto; font-size: 12.5px; }
 .br-tb .c { display: block; padding: 8px 4px; font-family: var(--mono); font-size: 12px; color: var(--text); }
 .br-tb tbody tr { cursor: pointer; }
 .br-tb tbody tr:hover td.nm { color: var(--accent-fg); }
+.br-sh, .br-nn { display: none; }   /* phone-only: short headings, fund count under the group name */
 .br-note { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
 
 /* fund list drawer */
@@ -130,7 +131,19 @@ body.br-dr-open { overflow: hidden; }
   .br-head h2 { font-size: 16px; }
   .br-sel { max-width: 100%; flex: 1 1 100%; }
   .br-gc svg { width: 112px; height: 66px; }
+  /* Group table: every column fits the screen, no sideways scrolling. Scoped to #tab-breadth so
+     saved images/PDFs (built outside the tab) keep the full desktop table even from a phone. */
+  #tab-breadth .br-tbw { margin: 0 -14px; border-left: 0; border-right: 0; border-radius: 0; overflow-x: hidden; }
+  #tab-breadth .br-tb { min-width: 0; table-layout: fixed; }
+  #tab-breadth .br-tb th:nth-child(2), #tab-breadth .br-tb td.n { display: none; }
+  #tab-breadth .br-tb thead th { width: 37px; padding: 7px 1px; font-size: 10.5px; line-height: 1.25; white-space: normal; letter-spacing: 0; vertical-align: bottom; }
+  #tab-breadth .br-tb thead th:first-child { width: auto; min-width: 0; padding-left: 14px; font-size: 11.5px; }
+  #tab-breadth .br-tb td.nm { white-space: normal; max-width: none; padding: 6px 6px 6px 14px; font-size: 12px; line-height: 1.3; overflow-wrap: break-word; }
+  #tab-breadth .br-tb .c { padding: 8px 0; font-size: 11px; }
+  #tab-breadth .br-lg { display: none; } #tab-breadth .br-sh { display: inline; }
+  #tab-breadth .br-nn { display: block; font-size: 10.5px; color: var(--muted); }
 }
+@media (max-width: 350px) { #tab-breadth .br-tb thead th { width: 34px; } #tab-breadth .br-tb td.nm { padding: 6px 3px 6px 10px; font-size: 11px; } }
 `;
   const st = document.createElement('style');
   st.textContent = CSS;
@@ -313,10 +326,11 @@ body.br-dr-open { overflow: hidden; }
     });
     rows.sort((a, b) => tbSort === 'name' ? trCls(a.name).localeCompare(trCls(b.name)) * tbDir : ((a[tbSort] ?? -1e9) - (b[tbSort] ?? -1e9)) * tbDir);
     const sh = (v, mid = 50, span = 50) => v == null ? 'transparent' : `rgba(var(${v >= mid ? '--pos-rgb' : '--neg-rgb'}),${(Math.min(Math.abs(v - mid) / span, 1) * .7 + .04).toFixed(2)})`;
-    const th = (k, key) => `<th data-s="${k}" class="${tbSort === k ? 'on' : ''}">${esc(t(key))}${tbSort === k ? (tbDir < 0 ? ' ↓' : ' ↑') : ''}</th>`;
+    const SHORT = { e50: 'EMA 50', e200: 'EMA 200', macd: 'MACD', m1: '1M', rsi: 'RSI' };   // phone headings
+    const th = (k, key) => `<th data-s="${k}" class="${tbSort === k ? 'on' : ''}" title="${escAttr(t(key))}">${SHORT[k] ? `<span class="br-lg">${esc(t(key))}</span><span class="br-sh">${SHORT[k]}</span>` : esc(t(key))}${tbSort === k ? (tbDir < 0 ? ' ↓' : ' ↑') : ''}</th>`;
     if (!rows.length) return `<tbody><tr><td class="nm" style="text-align:center;color:var(--muted)">${esc(t('brNoGrp'))}</td></tr></tbody>`;
     return `<thead><tr>${th('name', 'brThGrp')}${th('n', 'brThN')}${th('e50', 'brThE50')}${th('e200', 'brThE200')}${th('macd', 'brThMacd')}${th('m1', 'brThM1')}${th('rsi', 'brThRsi')}${th('score', 'brThScore')}</tr></thead><tbody>`
-      + rows.map(r => `<tr data-g="${escAttr(r.name)}"><td class="nm" title="${escAttr(trCls(r.name))}">${esc(trCls(r.name))}</td><td class="n">${r.n}</td>`
+      + rows.map(r => `<tr data-g="${escAttr(r.name)}"><td class="nm" title="${escAttr(trCls(r.name))}">${esc(trCls(r.name))}<span class="br-nn">${esc(t('brThN'))} ${r.n}</span></td><td class="n">${r.n}</td>`
         + ['e50', 'e200', 'macd', 'm1'].map(k => `<td style="background:${sh(r[k])}"><span class="c">${r[k] == null ? '—' : r[k].toFixed(0) + '%'}</span></td>`).join('')
         + `<td style="background:${sh(r.rsi, 50, 25)}"><span class="c">${r.rsi == null ? '—' : r.rsi.toFixed(0)}</span></td>`
         + `<td style="background:${sh(r.score)}"><span class="c"><b>${r.score == null ? '—' : r.score.toFixed(0)}</b></span></td></tr>`).join('') + '</tbody>';
