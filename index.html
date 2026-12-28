@@ -13,7 +13,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="assets/style.css?v=4.8">
+<link rel="stylesheet" href="assets/style.css?v=4.8.1">
 </head>
 <body>
 
@@ -315,10 +315,6 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
         <button type="button" class="hol-clear" id="hol-clear" onclick="clearHolSearch()" aria-label="Clear" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <datalist id="hol-fund-list"></datalist>
       </div>
-      <div class="hol-seg">
-        <button type="button" class="on" data-hscope="web" data-i18n="holWeb">Funds on this site</button>
-        <button type="button" data-hscope="all" data-i18n="holAll">All funds in the files</button>
-      </div>
     </div>
   </div>
   <section class="hol-box" id="hol-week"></section>
@@ -361,11 +357,11 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 </div>
 
 <!-- Page code lives in assets/ (see the header of each file). Order matters: main.js last. -->
-<script src="assets/i18n.js?v=4.8"></script>
+<script src="assets/i18n.js?v=4.8.1"></script>
 <script src="assets/core.js?v=4.8"></script>
 <script src="assets/overview.js?v=4.8"></script>
 <script src="assets/nav-report.js?v=4.8"></script>
-<script src="assets/holiday.js?v=4.8"></script>
+<script src="assets/holiday.js?v=4.8.1"></script>
 <script src="assets/main.js?v=4.8"></script>
 <script src="nav_data.js"></script>
 </body>
