@@ -189,7 +189,6 @@ const CAL_WEEKDAYS = {
   th: ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.']
 };
 let holFund = null, holDay = null, holWeek = 0;   // holWeek: 0 = this week, 1 = next week, -1 = last week
-let holScope = 'web';                             // 'web' = funds on this site, 'all' = every fund in the files
 let HOL_WEB = new Set(), HOL_MONTHS = new Set();  // codes on this site · months ('YYYY-MM') that have data
 
 function holKey(s) {
@@ -210,7 +209,7 @@ function holMonday() {
 }
 const holWeekDays = () => [0, 1, 2, 3, 4].map(i => holAdd(holMonday(), holWeek * 7 + i));
 const holHasData = s => HOL_MONTHS.has(s.slice(0, 7));
-const holClosed = s => (HOL_BY_DATE[s] || []).filter(c => holScope === 'all' || HOL_WEB.has(c));
+const holClosed = s => (HOL_BY_DATE[s] || []).slice();   // every fund in the holiday files
 
 function initHolidayData() {
   HOL_WEB = new Set(allFunds.flatMap(f => f.mutual_fund.split('/').map(holKey)).filter(Boolean));
@@ -225,10 +224,6 @@ function initHolidayData() {
 
 function renderHolidayCal() {
   if (!document.getElementById('hol-week')) return;   // an old cached index.html without the new layout
-  document.querySelectorAll('#tab-holiday [data-hscope]').forEach(b => {
-    b.classList.toggle('on', b.dataset.hscope === holScope);
-    b.setAttribute('aria-pressed', b.dataset.hscope === holScope);
-  });
   document.getElementById('hol-clear').hidden = !document.getElementById('hol-search').value;
   renderHolWeek();
   renderHolMonths();
@@ -329,7 +324,7 @@ function renderHolMonths() {
 function holMonth(ym) {
   const [y, m] = ym.split('-').map(Number), nd = !HOL_MONTHS.has(ym), today = ymd(new Date());
   const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const total = (holScope === 'all' ? Object.keys(FUND_HOLIDAYS).length : HOL_WEB.size) || 1;
+  const total = Object.keys(FUND_HOLIDAYS).length || 1;
   let g = CAL_WEEKDAYS[LANG].map(w => `<span class="w">${w}</span>`).join('') + '<span></span>'.repeat(holDow(`${ym}-01`));
   for (let d = 1; d <= count; d++) {
     const s = `${ym}-${String(d).padStart(2, '0')}`, off = nd || holDow(s) % 6 === 0;   // no data, or a weekend
@@ -349,7 +344,7 @@ function holMonth(ym) {
   }
   return `<div class="hol-mo${nd ? ' nodata' : ''}">
     <div class="hol-mo-t">${CAL_MONTHS[LANG][m - 1]} ${y}</div>
-    ${nd ? `<div class="hol-mo-nd">${t('holNoDataMonth')}</div>` : ''}
+    ${nd ? `<div class="hol-mo-nd">${t('holNoDataDay')}</div>` : ''}
     <div class="hol-mo-g">${g}</div>
   </div>`;
 }
@@ -391,7 +386,6 @@ function pickHolDay(s) {
     const d = b.dataset;
     if (d.date) pickHolDay(d.date);
     else if (d.fund) selectHolFund(d.fund);
-    else if (d.hscope) { holScope = d.hscope; renderHolidayCal(); }
     else if (d.hweek) { holWeek = d.hweek === '0' ? 0 : holWeek + Number(d.hweek); holDay = null; renderHolidayCal(); }
     else if ('hclose' in d) { holDay = null; renderHolidayCal(); }
   });
