@@ -446,6 +446,9 @@ function renderDetail() {
 // ── Daily NAV, last 10 working days: mini chart in the list, chart + table in the detail panel ──
 const H10_W = 560, H10_H = 210, H10_BASE = H10_H - 24;
 const h10Chg = (h, i) => i > 0 ? (h[i].v / h[i - 1].v - 1) * 100 : null;
+// The newest day shows LSEG's own %1D; older days are worked out from the NAVs (an estimate, see the note under the table)
+const h10Lseg = f => f.hist[f.hist.length - 1].d === f.latest_date && f.pct1d != null;
+const h10Pct = (f, i) => i === f.hist.length - 1 && h10Lseg(f) ? f.pct1d : h10Chg(f.hist, i);
 const h10Total = h => (h[h.length - 1].v / h[0].v - 1) * 100;
 const h10Color = v => ({ 'pos-t': 'var(--pos)', 'neg-t': 'var(--neg)', 'zero-t': 'var(--muted)' }[pctCls(v)]);
 const h10Day = d => dtf({ day: 'numeric', month: 'short' }).format(new Date(d));
@@ -468,10 +471,10 @@ function h10Section(f) {
   if (h.length < 2) return `${title}<div class="fd-none">${t('h10None')}</div>`;
   const p = h10Points(h, H10_W, H10_H, 14, 16, 34), tt = h10Total(h), c = h10Color(tt), n = h.length - 1;
   const last10 = h.slice(-10).map(x => x.v), at = i => `left:${(p[i][0] / H10_W * 100).toFixed(2)}%;top:${(p[i][1] / H10_H * 100).toFixed(2)}%`;
-  const rows = h.map((x, i) => i).slice(-10).reverse().map(i => { const g = h10Chg(h, i), k = pctCls(g);
+  const rows = h.map((x, i) => i).slice(-10).reverse().map(i => { const g = h10Pct(f, i), k = pctCls(g);
     return `<tr data-k="${i}"><td>${fmtDate(h[i].d)}</td><td class="${k}">${navTxt(h[i].v)}</td><td class="${k}">${pctTxt(g)}</td></tr>`; }).join('');
   // ETFs: the page shows the market price, this table the fund's NAV (sometimes in another unit, e.g. pence)
-  const etf = f.category === 'ETF' ? '<br>' + t(f.nav && Math.abs(h[n].v / f.nav - 1) > 0.05 ? 'h10Unit' : 'h10Etf') : '';
+  const etf = f.category === 'ETF' ? '<br>' + t(f.nav && Math.abs(h[n].v / f.nav - 1) > 0.05 ? 'h10Unit' : 'h10Etf') + (h10Lseg(f) ? ' ' + t('h10EtfLs') : '') : '';
   return `${title}
     <div class="h10">
       <div>
@@ -487,14 +490,14 @@ function h10Section(f) {
           <div class="h10-tip" hidden></div>
         </div>
         <div class="h10-s">
-          <div><span>${t('h10Total')}</span><b class="${pctCls(tt)}">${pctTxt(tt)}</b></div>
+          <div><span>${t('h10Total')}*</span><b class="${pctCls(tt)}">${pctTxt(tt)}</b></div>
           <div><span>${t('h10High')}</span><b>${navTxt(Math.max(...last10))}</b></div>
           <div><span>${t('h10Low')}</span><b>${navTxt(Math.min(...last10))}</b></div>
         </div>
       </div>
-      <table class="h10-t"><thead><tr><th>${t('h10Date')}</th><th>NAV</th><th>${t('h10Chg')}</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="h10-t"><thead><tr><th>${t('h10Date')}</th><th>NAV</th><th>${t('h10Chg')}*</th></tr></thead><tbody>${rows}</tbody></table>
     </div>
-    <div class="h10-n">${t('h10Note')}${etf}</div>`;
+    <div class="h10-n">${t('h10Note')}${h10Lseg(f) ? ' ' + t('h10NoteLs') : ''}${etf}</div>`;
 }
 
 // Point at a day on the chart or in the table: both show the same day (null = nothing marked)
@@ -505,7 +508,7 @@ function h10Mark(i) {
   tip.hidden = vl.hidden = dot.hidden = !on;
   document.querySelectorAll('#fd .h10-t tbody tr').forEach(r => r.classList.toggle('hi', on && +r.dataset.k === i));
   if (!on) return;
-  const p = h10Points(h, H10_W, H10_H, 14, 16, 34)[i], g = h10Chg(h, i), w = box.clientWidth, x = p[0] / H10_W * w;
+  const p = h10Points(h, H10_W, H10_H, 14, 16, 34)[i], g = h10Pct(f, i), w = box.clientWidth, x = p[0] / H10_W * w;
   vl.style.left = dot.style.left = x + 'px';
   dot.style.top = p[1] / H10_H * 100 + '%';
   tip.innerHTML = `${fmtDate(h[i].d)}<br><b>${navTxt(h[i].v)}</b>${g == null ? '' : ` <b class="${pctCls(g)}">${pctTxt(g)}</b>`}`;
