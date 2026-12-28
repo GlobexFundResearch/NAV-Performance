@@ -13,7 +13,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
-<link rel="stylesheet" href="assets/style.css?v=4.7">
+<link rel="stylesheet" href="assets/style.css?v=4.8">
 </head>
 <body>
 
@@ -35,7 +35,7 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
         <span class="h-title" data-i18n="title">GBS Fund Dashboard</span>
         <span class="h-tag" data-i18n="internal">Internal use only</span>
       </div>
-      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.7 Beta</span></div>
+      <div class="h-sub"><span data-i18n="tagline">Markets · Fund performance · Momentum signals</span> · <span data-i18n="source">Source: LSEG Refinitiv Data Platform</span> · <span data-i18n="createdBy">Created by GBS Fund Research</span> · <span data-i18n="version">Version 4.8 Beta</span></div>
     </div>
   </div>
   <div class="h-right">
@@ -306,30 +306,24 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 
 <!-- Fund Holiday calendar tab -->
 <div id="tab-holiday" class="holiday-page" hidden>
-  <div class="hol-toolbar">
-    <div class="hol-search">
-      <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-      <input id="hol-search" list="hol-fund-list" placeholder="Search fund code, e.g. LHLONGEVITY" data-i18n-ph="holSearchPh" autocomplete="off">
-      <button type="button" class="hol-clear" id="hol-clear" onclick="clearHolSearch()" aria-label="Clear" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <datalist id="hol-fund-list"></datalist>
+  <div class="hol-head">
+    <div><h2 data-i18n="tabHoliday">Fund Holiday Calendar</h2><div id="hol-range"></div></div>
+    <div class="hol-tools">
+      <div class="hol-search">
+        <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="hol-search" list="hol-fund-list" placeholder="Search fund code, e.g. LHLONGEVITY" data-i18n-ph="holSearchPh" autocomplete="off">
+        <button type="button" class="hol-clear" id="hol-clear" onclick="clearHolSearch()" aria-label="Clear" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <datalist id="hol-fund-list"></datalist>
+      </div>
+      <div class="hol-seg">
+        <button type="button" class="on" data-hscope="web" data-i18n="holWeb">Funds on this site</button>
+        <button type="button" data-hscope="all" data-i18n="holAll">All funds in the files</button>
+      </div>
     </div>
-    <div class="hol-yearnav">
-      <button type="button" onclick="changeHolYear(-1)" aria-label="Previous year"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <span id="hol-year">—</span>
-      <button type="button" onclick="changeHolYear(1)" aria-label="Next year"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button type="button" class="hol-today" onclick="goHolToday()" data-i18n="today">Today</button>
-    </div>
   </div>
-  <div class="hol-legend">
-    <span><i class="lg-fund"></i><span data-i18n="legFund">Selected fund's holiday</span></span>
-    <span><i class="lg-any"></i><span data-i18n="legAny">Some funds closed (click to see list)</span></span>
-    <span><i class="lg-today"></i><span data-i18n="today">Today</span></span>
-    <span id="hol-range"></span>
-  </div>
-  <div class="hol-layout">
-    <div class="hol-cal" id="hol-cal"></div>
-    <aside class="hol-panel" id="hol-panel"></aside>
-  </div>
+  <section class="hol-box" id="hol-week"></section>
+  <section class="hol-box" id="hol-months"></section>
+  <details class="hol-box" id="hol-past" hidden><summary></summary><div class="hol-mos" id="hol-past-mos"></div></details>
 </div>
 
 <!-- Investor warning (all tabs) -->
@@ -367,12 +361,12 @@ try { const th = localStorage.getItem('navTheme'); if (th === 'dark' || th === '
 </div>
 
 <!-- Page code lives in assets/ (see the header of each file). Order matters: main.js last. -->
-<script src="assets/i18n.js?v=4.7"></script>
-<script src="assets/core.js?v=4.7"></script>
-<script src="assets/overview.js?v=4.7"></script>
-<script src="assets/nav-report.js?v=4.7"></script>
-<script src="assets/holiday.js?v=4.7"></script>
-<script src="assets/main.js?v=4.7"></script>
+<script src="assets/i18n.js?v=4.8"></script>
+<script src="assets/core.js?v=4.8"></script>
+<script src="assets/overview.js?v=4.8"></script>
+<script src="assets/nav-report.js?v=4.8"></script>
+<script src="assets/holiday.js?v=4.8"></script>
+<script src="assets/main.js?v=4.8"></script>
 <script src="nav_data.js"></script>
 </body>
 </html>
