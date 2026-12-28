@@ -509,9 +509,6 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
 #hol-range { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
 .hol-tools { display: flex; gap: 10px; align-items: center; }
 .hol-tools .hol-search { flex: none; width: 330px; }
-.hol-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); padding: 2px; }
-.hol-seg button { border: 0; background: none; height: 30px; padding: 0 12px; font-size: 12.5px; color: var(--text-2); border-radius: 6px; cursor: pointer; white-space: nowrap; }
-.hol-seg button.on { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 0 0 1px var(--border); }
 .hol-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .hol-box-h { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .hol-box-h h3 { font-size: 15px; font-weight: 600; }
@@ -620,7 +617,6 @@ tbody tr.compare-row, tbody tr.compare-row:hover { background: var(--accent-bg);
   .holiday-page { padding: 12px; }
   .hol-tools { flex-wrap: wrap; }
   .hol-tools, .hol-tools .hol-search { width: 100%; max-width: none; }
-  .hol-seg { width: 100%; } .hol-seg button { flex: 1; }
   .hol-box { padding: 14px; }
   .hol-box-r { order: 2; flex-basis: 100%; }
   .hol-days { grid-template-columns: minmax(0, 1fr); gap: 8px; }
