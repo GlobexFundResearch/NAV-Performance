@@ -4,10 +4,13 @@
 # To remove a fund: delete its line (or put a # in front of it).
 # After editing, upload this file to GitHub (same folder as index.html).
 
-SCBGEARA
-UGEAR-NN
-SCBEUEQ
+K-GNEXT-A(A)
+SCBGEQA
+TOP11JPN
+
 LHCYBER-A
 LHCYBER-D
-A-SLVP
-MSILVER
+PRINCIPAL GCLOUD-A
+
+ASP-IHEALTH
+DAOL-GIHEALTH
